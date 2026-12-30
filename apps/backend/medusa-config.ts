@@ -30,6 +30,9 @@ module.exports = defineConfig({
   },
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
+    ...(process.env.MEDUSA_LOCAL_HTTP_PREVIEW === "true" && {
+      cookieOptions: { secure: false, sameSite: "lax" },
+    }),
 
     http: {
       storeCors: process.env.STORE_CORS!,
