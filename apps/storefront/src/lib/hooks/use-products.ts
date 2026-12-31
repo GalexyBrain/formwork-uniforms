@@ -1,4 +1,8 @@
-import { infiniteQueryOptions, useQuery, useInfiniteQuery } from "@tanstack/react-query"
+import {
+  infiniteQueryOptions,
+  useQuery,
+  useInfiniteQuery,
+} from "@tanstack/react-query"
 import { HttpTypes } from "@medusajs/types"
 import { queryKeys } from "@/lib/utils/query-keys"
 import { sdk } from "@/lib/utils/sdk"
@@ -19,7 +23,11 @@ export const productsInfiniteQueryOptions = ({
     : undefined
 
   return infiniteQueryOptions({
-    queryKey: queryKeys.products.list(query_params, region_id, dedupedOptionValueIds),
+    queryKey: queryKeys.products.list(
+      query_params,
+      region_id,
+      dedupedOptionValueIds
+    ),
     queryFn: async ({ pageParam }) => {
       const limit = query_params?.limit || 12
       const _page_param = Math.max(pageParam, 1)
@@ -29,7 +37,8 @@ export const productsInfiniteQueryOptions = ({
         limit,
         offset,
         region_id,
-        fields: "id,title,handle,thumbnail,*images,*variants,*variants.calculated_price,*variants.images,*variants.thumbnail,*variants.options",
+        fields:
+          "id,title,handle,thumbnail,*images,*variants,*variants.calculated_price,*variants.images,*variants.thumbnail,*variants.options",
         ...query_params,
         ...(dedupedOptionValueIds && dedupedOptionValueIds.length > 0
           ? { option_value_id: dedupedOptionValueIds }
@@ -54,8 +63,8 @@ export const productsInfiniteQueryOptions = ({
 export const homeProductsQuery = (regionId?: string): ProductsQueryParams => ({
   region_id: regionId,
   query_params: {
-    limit: 8,
-    fields: "id,title,handle,thumbnail,*images,*variants,*variants.calculated_price",
+    limit: 50,
+    fields: "id,title,handle,thumbnail,metadata,*variants.calculated_price",
   },
 })
 
@@ -67,9 +76,9 @@ export const useProduct = ({
   region_id,
   fields,
 }: {
-  handle: string;
-  region_id?: string;
-  fields?: string;
+  handle: string
+  region_id?: string
+  fields?: string
 }) => {
   return useQuery({
     queryKey: queryKeys.products.detail(handle, region_id),
@@ -77,7 +86,8 @@ export const useProduct = ({
       const { products } = await sdk.store.product.list({
         handle: handle,
         region_id,
-        fields: fields ||
+        fields:
+          fields ||
           "*variants, +variants.inventory_quantity, +variants.manage_inventory, +variants.allow_backorder, *images, *options, *options.values, *collection, *tags",
       })
 
@@ -97,10 +107,10 @@ export const useRelatedProducts = ({
   collection_id,
   tags,
 }: {
-  product_id: string;
-  region_id?: string;
-  collection_id?: string;
-  tags?: string[];
+  product_id: string
+  region_id?: string
+  collection_id?: string
+  tags?: string[]
 }) => {
   return useQuery({
     queryKey: queryKeys.products.related(product_id, region_id),
@@ -108,7 +118,7 @@ export const useRelatedProducts = ({
       const params: HttpTypes.StoreProductListParams = {
         fields: "title, handle, *thumbnail, *variants",
         is_giftcard: false,
-        limit: 4
+        limit: 4,
       }
 
       if (collection_id) {

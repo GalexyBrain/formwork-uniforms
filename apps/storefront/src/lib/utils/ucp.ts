@@ -11,8 +11,14 @@ const capability = (path: string, schema: string) => ({
 })
 
 export const UCP_CAPABILITIES = {
-  "dev.ucp.shopping.catalog.search": capability("catalog/search", "catalog_search"),
-  "dev.ucp.shopping.catalog.lookup": capability("catalog/lookup", "catalog_lookup"),
+  "dev.ucp.shopping.catalog.search": capability(
+    "catalog/search",
+    "catalog_search"
+  ),
+  "dev.ucp.shopping.catalog.lookup": capability(
+    "catalog/lookup",
+    "catalog_lookup"
+  ),
   "dev.ucp.shopping.cart": capability("cart", "cart"),
   "dev.ucp.shopping.checkout": capability("checkout", "checkout"),
 } as const
@@ -32,7 +38,10 @@ const minorUnitDigits = (currency: string) =>
     .maximumFractionDigits ?? 2
 
 /** Converts a Medusa amount (major units) to UCP minor units. */
-export const toMinorUnits = (amount: number | null | undefined, currencyCode: string) =>
+export const toMinorUnits = (
+  amount: number | null | undefined,
+  currencyCode: string
+) =>
   Math.round((amount ?? 0) * 10 ** minorUnitDigits(currencyCode.toUpperCase()))
 
 const toMoney = (amount: number | null | undefined, currencyCode: string) => ({
@@ -81,10 +90,14 @@ export const ucpError = (
 export const toResponse = ({ status, body }: UcpResult) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } })
 
-export const readJsonBody = async (request: Request): Promise<Record<string, unknown> | null> => {
+export const readJsonBody = async (
+  request: Request
+): Promise<Record<string, unknown> | null> => {
   try {
     const body = await request.json()
-    return body && typeof body === "object" && !Array.isArray(body) ? body : null
+    return body && typeof body === "object" && !Array.isArray(body)
+      ? body
+      : null
   } catch {
     return null
   }
@@ -127,8 +140,14 @@ export const toUcpProduct = (
         sku: variant.sku ?? undefined,
         title: variant.title ?? product.title,
         url: `${productUrl}?variant=${variant.id}`,
-        price: toMoney(variant.calculated_price!.calculated_amount, currencyCode),
-        availability: { available, status: available ? "in_stock" : "out_of_stock" },
+        price: toMoney(
+          variant.calculated_price!.calculated_amount,
+          currencyCode
+        ),
+        availability: {
+          available,
+          status: available ? "in_stock" : "out_of_stock",
+        },
         options: (variant.options ?? []).map((value) => ({
           name: optionTitles.get(value.option_id ?? "") ?? "",
           value: value.value,
@@ -143,20 +162,34 @@ export const toUcpLineItems = (cart: HttpTypes.StoreCart) =>
     id: item.id,
     item: {
       id: item.variant_id,
-      title: [item.product_title, item.variant_title].filter(Boolean).join(" - "),
+      title: [item.product_title, item.variant_title]
+        .filter(Boolean)
+        .join(" - "),
       price: toMinorUnits(item.unit_price, cart.currency_code),
     },
     quantity: item.quantity,
     totals: [
-      { type: "subtotal", amount: toMinorUnits(item.subtotal, cart.currency_code) },
+      {
+        type: "subtotal",
+        amount: toMinorUnits(item.subtotal, cart.currency_code),
+      },
       { type: "total", amount: toMinorUnits(item.total, cart.currency_code) },
     ],
   }))
 
 export const toUcpTotals = (cart: HttpTypes.StoreCart) => [
-  { type: "subtotal", amount: toMinorUnits(cart.item_subtotal, cart.currency_code) },
-  { type: "discount", amount: toMinorUnits(cart.discount_total, cart.currency_code) },
-  { type: "fulfillment", amount: toMinorUnits(cart.shipping_total, cart.currency_code) },
+  {
+    type: "subtotal",
+    amount: toMinorUnits(cart.item_subtotal, cart.currency_code),
+  },
+  {
+    type: "discount",
+    amount: toMinorUnits(cart.discount_total, cart.currency_code),
+  },
+  {
+    type: "fulfillment",
+    amount: toMinorUnits(cart.shipping_total, cart.currency_code),
+  },
   { type: "tax", amount: toMinorUnits(cart.tax_total, cart.currency_code) },
   { type: "total", amount: toMinorUnits(cart.total, cart.currency_code) },
 ]
@@ -188,12 +221,5 @@ export const parseLineItems = (
   return items
 }
 
-export const cartCountryCode = (cart: HttpTypes.StoreCart) =>
-  (
-    cart.shipping_address?.country_code ??
-    cart.region?.countries?.[0]?.iso_2 ??
-    ""
-  ).toLowerCase()
-
 export const cartContinueUrl = (origin: string, cart: HttpTypes.StoreCart) =>
-  `${origin}/${cartCountryCode(cart)}/cart/resume/${cart.id}`
+  `${origin}/cart/resume/${cart.id}`

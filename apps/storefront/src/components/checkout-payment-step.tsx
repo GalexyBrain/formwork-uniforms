@@ -5,18 +5,27 @@ import {
   useCartPaymentMethods,
   useInitiateCartPaymentSession,
 } from "@/lib/hooks/use-checkout"
-import { isStripe as isStripeFunc, getActivePaymentSession, isPaidWithGiftCard } from "@/lib/utils/checkout"
+import {
+  isStripe as isStripeFunc,
+  getActivePaymentSession,
+  isPaidWithGiftCard,
+} from "@/lib/utils/checkout"
 import { HttpTypes } from "@medusajs/types"
 import { useCallback, useEffect, useState } from "react"
 
 interface PaymentStepProps {
-  cart: HttpTypes.StoreCart;
-  onNext: () => void;
-  onBack: () => void;
+  cart: HttpTypes.StoreCart
+  onNext: () => void
+  onBack: () => void
 }
 
 const PaymentStep = ({ cart, onNext, onBack }: PaymentStepProps) => {
-  const { data: availablePaymentMethods = [] } = useCartPaymentMethods({
+  const {
+    data: availablePaymentMethods = [],
+    isLoading,
+    error: providerError,
+    refetch,
+  } = useCartPaymentMethods({
     region_id: cart.region?.id,
   })
   const initiatePaymentSessionMutation = useInitiateCartPaymentSession()
@@ -36,58 +45,88 @@ const PaymentStep = ({ cart, onNext, onBack }: PaymentStepProps) => {
 
   const initiatePaymentSession = useCallback(
     async (method: string) => {
-      initiatePaymentSessionMutation.mutateAsync(
-        { provider_id: method },
-        {
-          onError: (error) => {
-            setError(
-              error instanceof Error ? error.message : "An error occurred"
-            )
-          },
-        }
-      )
+      try {
+        await initiatePaymentSessionMutation.mutateAsync({
+          provider_id: method,
+        })
+        return true
+      } catch (e) {
+        setError(
+          e instanceof Error
+            ? e.message
+            : "Couldn’t set up payment. Please try again."
+        )
+        return false
+      }
     },
     [initiatePaymentSessionMutation]
   )
 
   const handlePaymentMethodChange = useCallback(
     async (method: string) => {
+      if (initiatePaymentSessionMutation.isPending) return
       setError(null)
       setSelectedPaymentMethod(method)
       setIsPaymentDetailsComplete(false)
 
       initiatePaymentSession(method)
     },
-    [initiatePaymentSession]
+    [initiatePaymentSession, initiatePaymentSessionMutation.isPending]
   )
 
   // Update selected payment method when payment methods are loaded
   useEffect(() => {
-    if (!selectedPaymentMethod && availablePaymentMethods?.length > 0) {
+    if (
+      !paidByGiftcard &&
+      !selectedPaymentMethod &&
+      availablePaymentMethods?.length > 0
+    ) {
       setSelectedPaymentMethod(availablePaymentMethods[0].id)
       handlePaymentMethodChange(availablePaymentMethods[0].id)
     }
-  }, [availablePaymentMethods, selectedPaymentMethod, handlePaymentMethodChange])
+  }, [
+    availablePaymentMethods,
+    selectedPaymentMethod,
+    handlePaymentMethodChange,
+    paidByGiftcard,
+  ])
 
   const handleSubmit = useCallback(async () => {
-    if (!selectedPaymentMethod) return
+    if (paidByGiftcard) return onNext()
+    if (!selectedPaymentMethod || initiatePaymentSessionMutation.isPending)
+      return
 
-    if (!activeSession) {
-      await initiatePaymentSession(selectedPaymentMethod)
-    }
+    if (
+      activeSession?.provider_id !== selectedPaymentMethod &&
+      !(await initiatePaymentSession(selectedPaymentMethod))
+    )
+      return
 
     onNext()
-  }, [selectedPaymentMethod, activeSession, onNext, initiatePaymentSession])
+  }, [
+    selectedPaymentMethod,
+    activeSession,
+    onNext,
+    initiatePaymentSession,
+    paidByGiftcard,
+    initiatePaymentSessionMutation.isPending,
+  ])
 
   return (
     <div className="flex flex-col gap-8">
-      {!paidByGiftcard && (availablePaymentMethods?.length ?? 0) > 0 && (
+      {isLoading && <p>Loading payment methods…</p>}
+      {!paidByGiftcard &&
+        !isLoading &&
+        (providerError || !availablePaymentMethods.length) && (
+          <p role="alert">
+            Payment options are unavailable.{" "}
+            <button className="underline" onClick={() => void refetch()}>
+              Try again
+            </button>
+          </p>
+        )}
+      {!paidByGiftcard && (
         <>
-          {availablePaymentMethods.length === 0 && (
-            <p className="text-base font-medium text-zinc-600">
-              No payment methods available
-            </p>
-          )}
           {availablePaymentMethods.map((paymentMethod) => (
             <div key={paymentMethod.id}>
               <PaymentContainer
@@ -143,14 +182,17 @@ const PaymentStep = ({ cart, onNext, onBack }: PaymentStepProps) => {
           onClick={handleSubmit}
           disabled={
             (isStripe && (!activeSession || !isPaymentDetailsComplete)) ||
-            (!selectedPaymentMethod && !paidByGiftcard) ||
+            (!paidByGiftcard &&
+              !availablePaymentMethods.some(
+                (method) => method.id === selectedPaymentMethod
+              )) ||
             initiatePaymentSessionMutation.isPending
           }
           data-testid="submit-payment-button"
         >
           {!activeSession && isStripeFunc(selectedPaymentMethod)
             ? "Enter card details"
-            : "Next"}
+            : "Review order"}
         </Button>
       </div>
     </div>

@@ -2,6 +2,12 @@ import { defineConfig, loadEnv } from "@medusajs/framework/utils";
 
 loadEnv(process.env.NODE_ENV || "development", process.cwd());
 
+function storefrontCors(origins: string) {
+  return process.env.MEDUSA_LOCAL_HTTP_PREVIEW === "true"
+    ? [origins, "http://localhost:8000"].filter(Boolean).join(",")
+    : origins
+}
+
 module.exports = defineConfig({
   admin: {
     vite: () => {
@@ -35,9 +41,9 @@ module.exports = defineConfig({
     }),
 
     http: {
-      storeCors: process.env.STORE_CORS!,
+      storeCors: storefrontCors(process.env.STORE_CORS!),
       adminCors: process.env.ADMIN_CORS!,
-      authCors: process.env.AUTH_CORS!,
+      authCors: storefrontCors(process.env.AUTH_CORS!),
       jwtSecret: process.env.JWT_SECRET,
       cookieSecret: process.env.COOKIE_SECRET,
     },

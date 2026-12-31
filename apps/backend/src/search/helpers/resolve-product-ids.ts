@@ -1,7 +1,10 @@
-import type {
-  RemoteQueryFunction,
-  SearchTypes,
-} from "@medusajs/framework/types"
+import type { graphConsume } from "@medusajs/framework/utils"
+
+// Use the graph consumer’s own query context, including its generated graph types.
+export type SearchContext = Parameters<
+  NonNullable<Parameters<typeof graphConsume>[0]["resolve_ids"]>
+>[1]
+type RemoteQueryFunction = SearchContext["container"]["query"]
 
 const RESOLVE_BATCH_SIZE = 200
 
@@ -23,7 +26,7 @@ async function relatedProductIds(
   fields: string[],
   ids: string[],
   pick: (row: Record<string, any>) => (string | null | undefined)[],
-  withDeleted: boolean
+  withDeleted: boolean,
 ): Promise<string[]> {
   const { data } = await query.graph({
     entity,
@@ -44,7 +47,7 @@ async function relatedProductIds(
  */
 async function productIdsInSalesChannels(
   query: RemoteQueryFunction,
-  salesChannelIds: string[]
+  salesChannelIds: string[],
 ): Promise<string[]> {
   const ids: string[] = []
   let skip = 0
@@ -74,7 +77,7 @@ async function productIdsInSalesChannels(
  */
 export async function resolveProductIds(
   event: { name: string; data: unknown },
-  { container: { query } }: SearchTypes.SearchIngestionContext
+  { container: { query } }: SearchContext,
 ): Promise<string[]> {
   const ids = payloadIds(event.data)
 
@@ -95,7 +98,7 @@ export async function resolveProductIds(
         ["product_id"],
         ids,
         (row) => [row.product_id],
-        deleted
+        deleted,
       )
     case "product-option":
       return relatedProductIds(
@@ -104,7 +107,7 @@ export async function resolveProductIds(
         ["product_id"],
         ids,
         (row) => [row.product_id],
-        deleted
+        deleted,
       )
     case "product-option-value":
       return relatedProductIds(
@@ -113,7 +116,7 @@ export async function resolveProductIds(
         ["option.product_id"],
         ids,
         (row) => [row.option?.product_id],
-        deleted
+        deleted,
       )
     case "product-tag":
       return relatedProductIds(
@@ -122,7 +125,7 @@ export async function resolveProductIds(
         ["products.id"],
         ids,
         (row) => (row.products ?? []).map((product: any) => product?.id),
-        deleted
+        deleted,
       )
     case "product-category":
       return relatedProductIds(
@@ -131,7 +134,7 @@ export async function resolveProductIds(
         ["products.id"],
         ids,
         (row) => (row.products ?? []).map((product: any) => product?.id),
-        deleted
+        deleted,
       )
     case "sales-channel":
       return productIdsInSalesChannels(query, ids)

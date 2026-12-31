@@ -1,19 +1,24 @@
 import { Button } from "@/components/ui/button"
 import { useCompleteCartOrder } from "@/lib/hooks/use-checkout"
-import { isAdyen, isManual, isStripe } from "@/lib/utils/checkout"
+import {
+  getActivePaymentSession,
+  isPaidWithGiftCard,
+  isAdyen,
+  isManual,
+  isStripe,
+} from "@/lib/utils/checkout"
 import AdyenPaymentButton from "@/components/adyen-payment-button"
-import { getCountryCodeFromPath } from "@/lib/utils/region"
 import { getPaymentErrorMessage } from "@/lib/utils/payment-error"
 import { HttpTypes } from "@medusajs/types"
 import { useElements, useStripe } from "@stripe/react-stripe-js"
 import { CheckoutStepKey } from "@/lib/types/global"
-import { useLocation, useNavigate, useSearch } from "@tanstack/react-router"
+import { useNavigate, useSearch } from "@tanstack/react-router"
 import { useEffect, useState } from "react"
 
 type PaymentButtonProps = {
-  cart: HttpTypes.StoreCart;
-  className?: string;
-};
+  cart: HttpTypes.StoreCart
+  className?: string
+}
 
 const PaymentButton = ({ cart, className }: PaymentButtonProps) => {
   const notReady =
@@ -23,16 +28,13 @@ const PaymentButton = ({ cart, className }: PaymentButtonProps) => {
     !cart.email ||
     (cart.shipping_methods?.length ?? 0) < 1
 
-  const paymentSession = cart.payment_collection?.payment_sessions?.[0]
+  const paymentSession =
+    getActivePaymentSession(cart) ??
+    cart.payment_collection?.payment_sessions?.[0]
 
   switch (true) {
     case isStripe(paymentSession?.provider_id):
-      return (
-        <StripePaymentButton
-          notReady={notReady}
-          className={className}
-        />
-      )
+      return <StripePaymentButton notReady={notReady} className={className} />
     case isAdyen(paymentSession?.provider_id):
       return (
         <AdyenPaymentButton
@@ -41,7 +43,7 @@ const PaymentButton = ({ cart, className }: PaymentButtonProps) => {
           className={className}
         />
       )
-    case isManual(paymentSession?.provider_id):
+    case isManual(paymentSession?.provider_id) || isPaidWithGiftCard(cart):
       return <ManualPaymentButton notReady={notReady} className={className} />
     default:
       return <Button disabled>Select a payment method</Button>
@@ -52,27 +54,25 @@ const StripePaymentButton = ({
   notReady,
   className,
 }: {
-  notReady: boolean;
-  className?: string;
+  notReady: boolean
+  className?: string
 }) => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const navigate = useNavigate()
-  const location = useLocation()
-  const countryCode = getCountryCodeFromPath(location.pathname)
   const completeOrderMutation = useCompleteCartOrder()
   const stripe = useStripe()
   const elements = useElements()
   const { redirect_status: redirectStatus } = useSearch({
-    from: "/$countryCode/checkout",
+    from: "/checkout",
   })
 
   const completeOrder = async () => {
     const order = await completeOrderMutation.mutateAsync()
 
     navigate({
-      to: "/$countryCode/order/$orderId/confirmed",
-      params: { countryCode: countryCode || "us", orderId: order.id },
+      to: "/order/$orderId/confirmed",
+      params: { orderId: order.id },
       replace: true,
     })
   }
@@ -84,8 +84,8 @@ const StripePaymentButton = ({
     }
 
     navigate({
-      to: "/$countryCode/checkout",
-      params: { countryCode: countryCode || "us" },
+      to: "/checkout",
+
       search: { step: CheckoutStepKey.REVIEW },
       replace: true,
     })
@@ -99,9 +99,7 @@ const StripePaymentButton = ({
 
     setSubmitting(true)
     completeOrder().catch((error) => {
-      setErrorMessage(
-        error instanceof Error ? error.message : "Payment failed"
-      )
+      setErrorMessage(error instanceof Error ? error.message : "Payment failed")
       setSubmitting(false)
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -124,7 +122,7 @@ const StripePaymentButton = ({
       const { error } = await stripe.confirmPayment({
         elements,
         confirmParams: {
-          return_url: `${window.location.origin}/${countryCode || "us"}/checkout?step=${CheckoutStepKey.REVIEW}`,
+          return_url: `${window.location.origin}/checkout?step=${CheckoutStepKey.REVIEW}`,
         },
         redirect: "if_required",
       })
@@ -137,9 +135,7 @@ const StripePaymentButton = ({
 
       await completeOrder()
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : "Payment failed"
-      )
+      setErrorMessage(error instanceof Error ? error.message : "Payment failed")
       setSubmitting(false)
     }
   }
@@ -165,14 +161,12 @@ const ManualPaymentButton = ({
   notReady,
   className,
 }: {
-  notReady: boolean;
-  className?: string;
+  notReady: boolean
+  className?: string
 }) => {
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const navigate = useNavigate()
-  const location = useLocation()
-  const countryCode = getCountryCodeFromPath(location.pathname)
   const completeOrderMutation = useCompleteCartOrder()
 
   const handlePayment = async () => {
@@ -184,8 +178,8 @@ const ManualPaymentButton = ({
 
       // Navigate to order confirmation
       navigate({
-        to: "/$countryCode/order/$orderId/confirmed",
-        params: { countryCode: countryCode || "us", orderId: order.id },
+        to: "/order/$orderId/confirmed",
+        params: { orderId: order.id },
         replace: true,
       })
     } catch (error) {

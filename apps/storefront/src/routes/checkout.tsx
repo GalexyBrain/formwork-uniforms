@@ -1,15 +1,59 @@
-import { getStoredCountryCode } from "@/lib/data/country-code"
+import { createFileRoute, notFound } from "@tanstack/react-router"
+import Checkout from "@/pages/checkout"
+import { getRegion } from "@/lib/data/regions"
 import { CheckoutStepKey } from "@/lib/types/global"
-import { createFileRoute, redirect } from "@tanstack/react-router"
+import { sanitize } from "@/lib/utils/sanitize"
 
 export const Route = createFileRoute("/checkout")({
-  loader: async () => {
-    const { countryCode } = await getStoredCountryCode()
+  validateSearch: (
+    search
+  ): {
+    step: CheckoutStepKey
+    redirectResult?: string
+    redirect_status?: string
+  } => {
+    const step = search.step
+    // Adyen returns the shopper to the review step with `redirectResult` after a redirect, for
+    // example to their bank's authentication page.
+    const redirectResult =
+      typeof search.redirectResult === "string"
+        ? search.redirectResult
+        : undefined
+    // Stripe returns the shopper to the review step with `redirect_status` after a redirect, for
+    // example to iDEAL or Klarna.
+    const redirect_status =
+      typeof search.redirect_status === "string"
+        ? search.redirect_status
+        : undefined
+    if (!Object.values(CheckoutStepKey).includes(step as CheckoutStepKey)) {
+      return { step: CheckoutStepKey.ADDRESSES }
+    }
+    return { step: step as CheckoutStepKey, redirectResult, redirect_status }
+  },
+  loaderDeps: ({ search: { step } }) => {
+    return {
+      step,
+    }
+  },
+  loader: async ({ context, deps }) => {
+    const countryCode = "in"
+    const { queryClient } = context
+    const { step } = deps
 
-    throw redirect({
-      to: "/$countryCode/checkout",
-      search: { step: CheckoutStepKey.ADDRESSES },
-      params: { countryCode },
+    const region = await queryClient.ensureQueryData({
+      queryKey: ["region", countryCode],
+      queryFn: () => getRegion({ country_code: countryCode }),
+    })
+
+    if (!region) {
+      throw notFound()
+    }
+
+    return sanitize({
+      region,
+      countryCode,
+      step,
     })
   },
+  component: Checkout,
 })

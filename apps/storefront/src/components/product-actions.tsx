@@ -5,21 +5,19 @@ import { Button } from "@/components/ui/button"
 import { useCartDrawer } from "@/lib/hooks/use-cart-drawer"
 import { useAddToCart } from "@/lib/hooks/use-cart"
 import { getVariantOptionsKeymap, isVariantInStock } from "@/lib/utils/product"
-import { getCountryCodeFromPath } from "@/lib/utils/region"
 import { webMcpTool } from "@/lib/utils/webmcp"
 import { HttpTypes } from "@medusajs/types"
-import { useLocation } from "@tanstack/react-router"
 import { isEqual } from "lodash-es"
 import { useEffect, useMemo, useRef, useState, memo } from "react"
 
 type ProductActionsProps = {
-  product: HttpTypes.StoreProduct;
-  region: HttpTypes.StoreRegion;
-  disabled?: boolean;
-  initialVariantId?: string;
-  onVariantChange?: (variant: HttpTypes.StoreProductVariant | undefined) => void;
-  onOptionsChange?: (options: Record<string, string>) => void;
-};
+  product: HttpTypes.StoreProduct
+  region: HttpTypes.StoreRegion
+  disabled?: boolean
+  initialVariantId?: string
+  onVariantChange?: (variant: HttpTypes.StoreProductVariant | undefined) => void
+  onOptionsChange?: (options: Record<string, string>) => void
+}
 
 const ProductActions = memo(function ProductActions({
   product,
@@ -41,8 +39,7 @@ const ProductActions = memo(function ProductActions({
   const [selectedOptions, setSelectedOptions] =
     useState<Record<string, string | undefined>>(defaultOptions)
   const [quantity, setQuantity] = useState(1)
-  const location = useLocation()
-  const countryCode = getCountryCodeFromPath(location.pathname) || "dk"
+  const countryCode = "in"
 
   const addToCartMutation = useAddToCart({
     fields: DEFAULT_CART_DROPDOWN_FIELDS,
@@ -145,14 +142,17 @@ const ProductActions = memo(function ProductActions({
   return (
     <form
       method="post"
-      action={`/${countryCode}/cart/add`}
+      action={`/cart/add`}
       onSubmit={(event) => {
         event.preventDefault()
         handleAddToCart()
       }}
       className="flex flex-col gap-y-6"
       ref={actionsRef}
-      {...webMcpTool("add_to_cart", "Add the selected product variant and quantity to the shopping cart")}
+      {...webMcpTool(
+        "add_to_cart",
+        "Add the selected product variant and quantity to the shopping cart"
+      )}
     >
       <input type="hidden" name="product_id" value={product.id} />
       {selectedVariant && (
@@ -170,7 +170,9 @@ const ProductActions = memo(function ProductActions({
         />
         {selectedVariant && (
           <p
-            className={inStock ? "text-sm text-zinc-600" : "text-sm text-red-600"}
+            className={
+              inStock ? "text-sm text-zinc-600" : "text-sm text-red-600"
+            }
             data-testid="product-availability"
           >
             {inStock ? "In stock" : "Out of stock"}
@@ -200,8 +202,14 @@ const ProductActions = memo(function ProductActions({
 
       {/* Quantity selector */}
       <div className="flex flex-col gap-y-2">
-        <span className="text-sm font-medium" id="quantity-label">Quantity</span>
-        <div className="flex items-center gap-x-4" role="group" aria-labelledby="quantity-label">
+        <span className="text-sm font-medium" id="quantity-label">
+          Quantity
+        </span>
+        <div
+          className="flex items-center gap-x-4"
+          role="group"
+          aria-labelledby="quantity-label"
+        >
           <button
             onClick={() => setQuantity(Math.max(1, quantity - 1))}
             disabled={quantity <= 1 || !!disabled}
@@ -211,7 +219,9 @@ const ProductActions = memo(function ProductActions({
           >
             -
           </button>
-          <span className="w-12 text-center font-medium" aria-live="polite">{quantity}</span>
+          <span className="w-12 text-center font-medium" aria-live="polite">
+            {quantity}
+          </span>
           <button
             onClick={() => setQuantity(quantity + 1)}
             disabled={!!disabled}

@@ -7,10 +7,9 @@ import {
 import { SearchHit, type ProductHit } from "@/components/search/search-hit"
 import { useSearchSettled } from "@/lib/hooks/use-search-settled"
 import { PRODUCT_INDEX_NAME, searchClient } from "@/lib/search-client"
-import { getCountryCodeFromPath } from "@/lib/utils/region"
 import { webMcpTool } from "@/lib/utils/webmcp"
 import { MagnifyingGlass } from "@medusajs/icons"
-import { useLocation, useNavigate } from "@tanstack/react-router"
+import { useNavigate } from "@tanstack/react-router"
 import type { SearchClient } from "instantsearch.js"
 import { useCallback, useEffect, useRef, useState } from "react"
 import {
@@ -25,11 +24,10 @@ const HITS_PER_PAGE = 12
 const DEBOUNCE_MS = 250
 
 type SearchPanelProps = {
-  countryCode: string
   onNavigate: () => void
 }
 
-const SearchPanel = ({ countryCode, onNavigate }: SearchPanelProps) => {
+const SearchPanel = ({ onNavigate }: SearchPanelProps) => {
   const timer = useRef<number | undefined>(undefined)
   const navigate = useNavigate()
 
@@ -63,19 +61,22 @@ const SearchPanel = ({ countryCode, onNavigate }: SearchPanelProps) => {
       <form
         role="search"
         method="get"
-        action={`/${countryCode}/search`}
+        action={`/search`}
         onSubmit={(event) => {
           event.preventDefault()
           if (!trimmedInput) return
           onNavigate()
           navigate({
-            to: "/$countryCode/search",
-            params: { countryCode },
+            to: "/search",
+
             search: { q: trimmedInput },
           })
         }}
         className="flex items-center gap-x-3 border-b border-zinc-200 px-6"
-        {...webMcpTool("search_products", "Search the store's products by keyword")}
+        {...webMcpTool(
+          "search_products",
+          "Search the store's products by keyword"
+        )}
       >
         <MagnifyingGlass className="flex-shrink-0 text-neutral-500" />
         <input
@@ -113,16 +114,10 @@ const SearchPanel = ({ countryCode, onNavigate }: SearchPanelProps) => {
         ) : hasResults ? (
           <ul className="py-2" data-testid="search-results">
             {items.map((hit) => (
-              <SearchHit
-                key={hit.objectID}
-                hit={hit}
-                countryCode={countryCode}
-                onNavigate={onNavigate}
-              />
+              <SearchHit key={hit.objectID} hit={hit} onNavigate={onNavigate} />
             ))}
           </ul>
-        ) : 
-        !isSettled || isPending || !trimmedQuery ? null : (
+        ) : !isSettled || isPending || !trimmedQuery ? null : (
           <p
             className="px-6 py-6 text-center text-sm text-neutral-600"
             data-testid="search-no-results"
@@ -137,13 +132,11 @@ const SearchPanel = ({ countryCode, onNavigate }: SearchPanelProps) => {
 
 export const SearchDrawer = () => {
   const [isOpen, setIsOpen] = useState(false)
-  const location = useLocation()
-  const countryCode = getCountryCodeFromPath(location.pathname) || "us"
 
   return (
     <Drawer open={isOpen} onOpenChange={setIsOpen}>
       <a
-        href={`/${countryCode}/search`}
+        href={`/search`}
         onClick={(event) => {
           event.preventDefault()
           setIsOpen(true)
@@ -166,10 +159,7 @@ export const SearchDrawer = () => {
           future={{ preserveSharedStateOnUnmount: true }}
         >
           <Configure hitsPerPage={HITS_PER_PAGE} />
-          <SearchPanel
-            countryCode={countryCode}
-            onNavigate={() => setIsOpen(false)}
-          />
+          <SearchPanel onNavigate={() => setIsOpen(false)} />
         </InstantSearch>
       </DrawerContent>
     </Drawer>

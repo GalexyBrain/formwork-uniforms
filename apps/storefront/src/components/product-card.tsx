@@ -1,8 +1,7 @@
 import ProductPrice from "@/components/product-price"
 import { Thumbnail } from "@/components/ui/thumbnail"
-import { getCountryCodeFromPath } from "@/lib/utils/region"
 import { HttpTypes } from "@medusajs/types"
-import { Link, useLocation } from "@tanstack/react-router"
+import { Link } from "@tanstack/react-router"
 import { useState } from "react"
 
 interface ProductCardProps {
@@ -12,11 +11,8 @@ interface ProductCardProps {
 }
 
 const ProductCard = ({ product, variant, selectedColor }: ProductCardProps) => {
-  const location = useLocation()
-  const countryCode = getCountryCodeFromPath(location.pathname)
-  const baseHref = countryCode ? `/${countryCode}` : ""
   const [isHovered, setIsHovered] = useState(false)
-  
+
   // If a specific variant is provided, use its images
   let primaryImage = product.thumbnail || product.images?.[0]?.url
   let hoverImage = product.images?.[1]?.url
@@ -26,7 +22,7 @@ const ProductCard = ({ product, variant, selectedColor }: ProductCardProps) => {
     if (variant.images && variant.images.length > 0) {
       primaryImage = variant.images[0].url
       hoverImage = variant.images[1]?.url || variant.images[0].url
-    } 
+    }
     // Second priority: Use variant thumbnail
     else if (variant.thumbnail) {
       primaryImage = variant.thumbnail
@@ -38,54 +34,56 @@ const ProductCard = ({ product, variant, selectedColor }: ProductCardProps) => {
         const optionTitle = opt.option?.title?.toLowerCase() || ""
         return optionTitle === "color" || optionTitle === "colour"
       })
-      
+
       const variantColor = colorOption?.value
-      
+
       // Map colors to their starting image indices per product
       if (variantColor && product.images) {
         const productColorMaps: Record<string, Record<string, number>> = {
           "Crewneck Sweatshirt": {
-            "Sand": 0,
-            "Charcoal": 3,
-            "Olive": 6,
+            Sand: 0,
+            Charcoal: 3,
+            Olive: 6,
           },
           "Ribbed Long Sleeve Top": {
-            "Sand": 0,
-            "Charcoal": 3,
+            Sand: 0,
+            Charcoal: 3,
           },
           "Minimal Tee": {
-            "White": 0,
-            "Olive": 3,
-            "Black": 6,
+            White: 0,
+            Olive: 3,
+            Black: 6,
           },
           "Lightweight Training Short": {
-            "Black": 0,
-            "Grey": 3,
+            Black: 0,
+            Grey: 3,
           },
           "Ribbed Sports Bra": {
-            "Sand": 0,
-            "Olive": 3,
+            Sand: 0,
+            Olive: 3,
           },
           "Performance Legging": {
-            "Charcoal": 0,
-            "Olive": 3,
+            Charcoal: 0,
+            Olive: 3,
           },
           "Studio Zip Jacket": {
-            "Black": 0,
-            "Olive": 3,
+            Black: 0,
+            Olive: 3,
           },
           "Movement Windbreaker": {
-            "Sand": 0,
-            "Olive": 3,
+            Sand: 0,
+            Olive: 3,
           },
         }
-        
+
         const colorImageMap = productColorMaps[product.title] || {}
-        
+
         const startIndex = colorImageMap[variantColor]
         if (startIndex !== undefined && product.images[startIndex]) {
           primaryImage = product.images[startIndex].url
-          hoverImage = product.images[startIndex + 1]?.url || product.images[startIndex].url
+          hoverImage =
+            product.images[startIndex + 1]?.url ||
+            product.images[startIndex].url
         }
       }
     }
@@ -95,9 +93,13 @@ const ProductCard = ({ product, variant, selectedColor }: ProductCardProps) => {
       const metadata = img.metadata as Record<string, string> | undefined
       const imgColor = metadata?.color?.toLowerCase()
       const selColor = selectedColor.toLowerCase()
-      return imgColor === selColor || imgColor?.includes(selColor) || selColor.includes(imgColor || "")
+      return (
+        imgColor === selColor ||
+        imgColor?.includes(selColor) ||
+        selColor.includes(imgColor || "")
+      )
     })
-    
+
     if (colorImages.length > 0) {
       primaryImage = colorImages[0].url
       hoverImage = colorImages[1]?.url || colorImages[0].url
@@ -106,8 +108,8 @@ const ProductCard = ({ product, variant, selectedColor }: ProductCardProps) => {
 
   return (
     <Link
-      to="/$countryCode/products/$handle"
-      params={{ countryCode: countryCode || "us", handle: product.handle || "" }}
+      to="/products/$handle"
+      params={{ handle: product.handle || "" }}
       className="group flex flex-col w-full"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -128,7 +130,9 @@ const ProductCard = ({ product, variant, selectedColor }: ProductCardProps) => {
       </div>
 
       <div className="flex text-sm mt-3 justify-between items-start">
-        <span className="text-neutral-800 font-normal tracking-wide">{product.title}</span>
+        <span className="text-neutral-800 font-normal tracking-wide">
+          {product.title}
+        </span>
         <ProductPrice
           product={product}
           variant={product.variants?.[0]}

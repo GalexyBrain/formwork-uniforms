@@ -1,11 +1,14 @@
-import Medusa from "@medusajs/js-sdk";
+import Medusa from "@medusajs/js-sdk"
 
-declare const __BACKEND_URL__: string | undefined;
+// Use the same auth configuration injected by Medusa as the built-in dashboard.
+declare const __BACKEND_URL__: string | undefined
+declare const __AUTH_TYPE__: "session" | "jwt" | undefined
+declare const __JWT_TOKEN_STORAGE_KEY__: string | undefined
 
 export const sdk = new Medusa({
-  baseUrl: typeof __BACKEND_URL__ !== "undefined" ? __BACKEND_URL__ : "/",
-  debug: true,
+  baseUrl: __BACKEND_URL__ ?? "/",
   auth: {
-    type: (import.meta.env.VITE_ADMIN_AUTH_TYPE || "jwt") as "jwt" | "session",
+    type: __AUTH_TYPE__ ?? "session",
+    jwtTokenStorageKey: __JWT_TOKEN_STORAGE_KEY__ || undefined,
   },
-});
+})

@@ -1,3 +1,4 @@
+import { Embroidery } from "@/components/embroidery"
 import Address from "@/components/address"
 import PaymentMethodInfo from "@/components/payment-method-info"
 import { Price } from "@/components/ui/price"
@@ -14,28 +15,39 @@ export const OrderInfo = ({ order }: OrderInfoProps) => {
   return (
     <div className="flex flex-col gap-4">
       <h3 className="font-semibold">Order Details</h3>
-      <div className="flex gap-2 items-center">
+      <div className="flex gap-2 items-center flex-wrap wrap-anywhere">
         <span className="text-base font-semibold text-zinc-900">Order ID:</span>
         <span className="text-sm text-zinc-600">
           {formatOrderId(`${order.display_id || order.id}`)}
         </span>
       </div>
-      <div className="flex gap-2 items-center">
-        <span className="text-base font-semibold text-zinc-900">Order Date:</span>
+      <div className="flex gap-2 items-center flex-wrap wrap-anywhere">
+        <span className="text-base font-semibold text-zinc-900">
+          Order Date:
+        </span>
         <span className="text-sm text-zinc-600">
-          {new Date(order.created_at!).toLocaleDateString("en-US", {
+          {new Date(order.created_at!).toLocaleDateString("en-IN", {
+            timeZone: "Asia/Kolkata",
             month: "short",
             day: "numeric",
             year: "numeric",
           })}
         </span>
       </div>
-      <div className="flex gap-2 items-center">
-        <span className="text-base font-semibold text-zinc-900">Order Status:</span>
-        <span className="text-sm text-zinc-600">{order.status}</span>
+      <div className="flex gap-2 items-center flex-wrap wrap-anywhere">
+        <span className="text-base font-semibold text-zinc-900">
+          Order Status:
+        </span>
+        <span className="text-sm text-zinc-600">
+          {order.status === "pending"
+            ? "Order received"
+            : order.status?.replaceAll("_", " ")}
+        </span>
       </div>
-      <div className="flex gap-2 items-center">
-        <span className="text-base font-semibold text-zinc-900">Order Email:</span>
+      <div className="flex gap-2 items-center flex-wrap wrap-anywhere">
+        <span className="text-base font-semibold text-zinc-900">
+          Order Email:
+        </span>
         <span className="text-sm text-zinc-600">
           {order.customer?.email || order.email}
         </span>
@@ -58,7 +70,10 @@ export const OrderLineItem = ({ item, order }: OrderLineItemProps) => {
         className="w-16 h-16"
       />
       <div className="flex-1 flex flex-col gap-y-1">
-        <span className="text-base font-semibold text-zinc-900">{item.product_title}</span>
+        <span className="text-base font-semibold text-zinc-900">
+          {item.product_title}
+        </span>
+        <Embroidery metadata={item.metadata} />
         {item.variant_title && item.variant_title !== "Default Variant" && (
           <span className="text-sm text-zinc-600">{item.variant_title}</span>
         )}
@@ -145,7 +160,9 @@ export const OrderShipping = ({ order }: OrderShippingProps) => {
           <span className="text-base font-semibold text-zinc-900 mb-2">
             Shipping Address
           </span>
-          {order.shipping_address && <Address address={order.shipping_address} />}
+          {order.shipping_address && (
+            <Address address={order.shipping_address} />
+          )}
         </div>
 
         {order.shipping_methods?.[0] && (
@@ -192,11 +209,15 @@ export const OrderBilling = ({ order }: OrderBillingProps) => {
           </div>
         </div>
         <div>
-          <span className="text-base font-semibold text-zinc-900 mb-2">Payment Method</span>
+          <span className="text-base font-semibold text-zinc-900 mb-2">
+            Payment Method
+          </span>
           <div className="text-sm text-zinc-600">
             {order.payment_collections?.[0].payment_sessions?.[0] && (
               <PaymentMethodInfo
-                provider_id={order.payment_collections[0].payment_sessions[0].provider_id}
+                provider_id={
+                  order.payment_collections[0].payment_sessions[0].provider_id
+                }
               />
             )}
             {paidByGiftcard && <span>Gift Card</span>}
@@ -218,7 +239,12 @@ export const OrderDetails = ({ order }: OrderDetailsProps) => {
         <OrderInfo order={order} />
         <hr className="bg-zinc-200" />
         <div className="flex flex-col gap-4">
-          <h3 className="mb-4 font-semibold">Items</h3>
+          <h3 className="mb-4 font-semibold">
+            Items · {order.items?.reduce((sum, item) => sum + item.quantity, 0)}{" "}
+            {order.items?.length === 1 && order.items[0].quantity === 1
+              ? "piece"
+              : "pieces"}
+          </h3>
           {order.items?.map((item) => (
             <OrderLineItem key={item.id} item={item} order={order} />
           ))}

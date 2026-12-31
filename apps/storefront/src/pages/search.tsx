@@ -4,8 +4,8 @@ import { HttpTypes } from "@medusajs/types"
 import { Link, useLoaderData } from "@tanstack/react-router"
 
 const Search = () => {
-  const { countryCode, query, page, products, count, next_page } = useLoaderData({
-    from: "/$countryCode/search",
+  const { query, page, products, count, next_page } = useLoaderData({
+    from: "/search",
   })
 
   return (
@@ -17,9 +17,12 @@ const Search = () => {
       <form
         role="search"
         method="get"
-        action={`/${countryCode}/search`}
+        action={`/search`}
         className="flex gap-2 mb-10 max-w-xl"
-        {...webMcpTool("search_products", "Search the store's products by keyword")}
+        {...webMcpTool(
+          "search_products",
+          "Search the store's products by keyword"
+        )}
       >
         <label htmlFor="search-page-q" className="sr-only">
           Search products
@@ -49,13 +52,16 @@ const Search = () => {
       {query && products.length === 0 ? (
         <p className="text-neutral-600" data-testid="search-no-results">
           No products found for &quot;{query}&quot;. Try a different term or{" "}
-          <Link to="/$countryCode/store" params={{ countryCode }} className="underline">
+          <Link to="/store" className="underline">
             browse all products
           </Link>
           .
         </p>
       ) : (
-        <ul className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10" data-testid="search-results">
+        <ul
+          className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10"
+          data-testid="search-results"
+        >
           {products.map((product: HttpTypes.StoreProduct) => (
             <li key={product.id}>
               <ProductCard product={product} />
@@ -65,11 +71,13 @@ const Search = () => {
       )}
 
       {(page > 1 || next_page) && (
-        <nav aria-label="Search results pages" className="flex justify-between mt-12 text-sm">
+        <nav
+          aria-label="Search results pages"
+          className="flex justify-between mt-12 text-sm"
+        >
           {page > 1 ? (
             <Link
-              to="/$countryCode/search"
-              params={{ countryCode }}
+              to="/search"
               search={{ q: query, page: page - 1 }}
               className="underline"
             >
@@ -80,8 +88,7 @@ const Search = () => {
           )}
           {next_page && (
             <Link
-              to="/$countryCode/search"
-              params={{ countryCode }}
+              to="/search"
               search={{ q: query, page: next_page }}
               className="underline"
             >

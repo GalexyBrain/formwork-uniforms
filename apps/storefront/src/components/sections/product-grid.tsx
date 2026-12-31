@@ -1,9 +1,8 @@
-import { Link, useLocation } from "@tanstack/react-router"
+import { Link } from "@tanstack/react-router"
 import { useState } from "react"
 import { useAddToCart } from "@/lib/hooks/use-cart"
 import { useCartDrawer } from "@/lib/hooks/use-cart-drawer"
 import { DEFAULT_CART_DROPDOWN_FIELDS } from "@/components/cart"
-import { getCountryCodeFromPath } from "@/lib/utils/region"
 
 interface Product {
   id: string
@@ -23,7 +22,6 @@ interface ProductGridProps {
   title: string
   description?: string
   products: Product[]
-  countryCode: string
   showQuickBuy?: boolean
 }
 
@@ -31,7 +29,6 @@ export const ProductGrid = ({
   title,
   description,
   products,
-  countryCode,
   showQuickBuy = false,
 }: ProductGridProps) => {
   return (
@@ -51,7 +48,6 @@ export const ProductGrid = ({
             <ProductCard
               key={product.id}
               product={product}
-              countryCode={countryCode}
               showQuickBuy={showQuickBuy}
             />
           ))}
@@ -63,16 +59,12 @@ export const ProductGrid = ({
 
 const ProductCard = ({
   product,
-  countryCode,
   showQuickBuy,
 }: {
   product: Product
-  countryCode: string
   showQuickBuy: boolean
 }) => {
   const [isHovered, setIsHovered] = useState(false)
-  const location = useLocation()
-  const currentCountryCode = getCountryCodeFromPath(location.pathname) || countryCode || "us"
   const addToCartMutation = useAddToCart({
     fields: DEFAULT_CART_DROPDOWN_FIELDS,
   })
@@ -80,7 +72,7 @@ const ProductCard = ({
 
   const formatPrice = (amount?: number, currencyCode?: string) => {
     if (!amount || !currencyCode) return ""
-    return new Intl.NumberFormat("en-US", {
+    return new Intl.NumberFormat("en-IN", {
       style: "currency",
       currency: currencyCode.toUpperCase(),
     }).format(amount)
@@ -97,7 +89,7 @@ const ProductCard = ({
       {
         variant_id: firstVariant.id,
         quantity: 1,
-        country_code: currentCountryCode,
+        country_code: "in",
       },
       {
         onSuccess: () => {
@@ -114,8 +106,8 @@ const ProductCard = ({
       onMouseLeave={() => setIsHovered(false)}
     >
       <Link
-        to="/$countryCode/products/$handle"
-        params={{ countryCode: currentCountryCode, handle: product.handle || "" }}
+        to="/products/$handle"
+        params={{ handle: product.handle || "" }}
         className="block relative"
       >
         <div className="aspect-[3/4] bg-sand-50 mb-4 overflow-hidden relative">

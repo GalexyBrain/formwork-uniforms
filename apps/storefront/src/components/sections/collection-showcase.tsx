@@ -10,10 +10,9 @@ interface Collection {
 
 interface CollectionShowcaseProps {
   collections: Collection[]
-  countryCode: string
 }
 
-export function CollectionShowcase({ collections, countryCode }: CollectionShowcaseProps) {
+export function CollectionShowcase({ collections }: CollectionShowcaseProps) {
   if (!collections || collections.length === 0) {
     return null
   }
@@ -29,8 +28,8 @@ export function CollectionShowcase({ collections, countryCode }: CollectionShowc
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:h-[800px]">
           {/* Large Left Collection - Full Height */}
           <Link
-            to="/$countryCode/collections/$handle"
-            params={{ countryCode: countryCode || "us", handle: firstCollection.handle }}
+            to="/collections/$handle"
+            params={{ handle: firstCollection.handle }}
             className="group relative overflow-hidden bg-neutral-100 aspect-[3/4] lg:aspect-auto lg:h-full"
           >
             <img
@@ -53,8 +52,8 @@ export function CollectionShowcase({ collections, countryCode }: CollectionShowc
             {restCollections.slice(0, 2).map((collection) => (
               <Link
                 key={collection.id}
-                to="/$countryCode/collections/$handle"
-                params={{ countryCode: countryCode || "us", handle: collection.handle }}
+                to="/collections/$handle"
+                params={{ handle: collection.handle }}
                 className="group relative overflow-hidden bg-neutral-100 flex-1"
               >
                 <img

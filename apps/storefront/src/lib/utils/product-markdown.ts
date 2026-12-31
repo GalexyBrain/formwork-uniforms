@@ -7,7 +7,7 @@ import { getRequestOrigin } from "@/lib/utils/site"
 import { getRegionPolicies } from "@/lib/utils/store-policies"
 
 const FIELDS =
-  "id,title,handle,description,*options,*variants,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder,*variants.calculated_price,*variants.options"
+  "id,title,handle,metadata,description,*options,*variants,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder,*variants.calculated_price,*variants.options"
 
 export const renderProductMarkdown = async (
   request: Request,
@@ -16,7 +16,8 @@ export const renderProductMarkdown = async (
 ): Promise<Response> => {
   const headers = {
     "Content-Type": "text/markdown; charset=utf-8",
-    "Cache-Control": "public, max-age=0, s-maxage=60, stale-while-revalidate=600",
+    "Cache-Control":
+      "public, max-age=0, s-maxage=60, stale-while-revalidate=600",
     Vary: "Accept",
   }
 
@@ -30,12 +31,12 @@ export const renderProductMarkdown = async (
       ).catch(() => null)
     : null
 
-  if (!region || !product) {
+  if (!region || !product?.metadata?.uniform) {
     return new Response("# Product not found\n", { status: 404, headers })
   }
 
   const origin = getRequestOrigin(request)
-  const base = `${origin}/${countryCode}`
+  const base = origin
   const productUrl = `${base}/products/${product.handle}`
   const currency = region.currency_code
   const policies = getRegionPolicies(region)
@@ -44,18 +45,25 @@ export const renderProductMarkdown = async (
 - Shipping: ${
         policies.shippingRate === 0
           ? "free"
-          : formatPrice({ amount: policies.shippingRate, currency_code: currency })
+          : formatPrice({
+              amount: policies.shippingRate,
+              currency_code: currency,
+            })
       }, ships in ${policies.handlingDays.min}-${policies.handlingDays.max} business days, delivery ${policies.transitDays.min}-${policies.transitDays.max} business days
 - Returns: within ${policies.returnWindowDays} days of delivery, ${policies.freeReturns ? "free return shipping" : "return shipping paid by the customer"}`
     : ""
-  const optionTitles = new Map((product.options ?? []).map((o) => [o.id, o.title]))
+  const optionTitles = new Map(
+    (product.options ?? []).map((o) => [o.id, o.title])
+  )
 
   const variants = (product.variants ?? []).filter(
     (v) => v.calculated_price?.calculated_amount != null
   )
   const variantRows = variants.map((variant) => {
     const options = (variant.options ?? [])
-      .map((o) => `${optionTitles.get(o.option_id ?? "") ?? "Option"}: ${o.value}`)
+      .map(
+        (o) => `${optionTitles.get(o.option_id ?? "") ?? "Option"}: ${o.value}`
+      )
       .join(", ")
     const price = formatPrice({
       amount: variant.calculated_price!.calculated_amount!,

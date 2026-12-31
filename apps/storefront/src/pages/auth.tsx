@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useLogin, useRegister } from "@/lib/hooks/use-customer"
-import { useNavigate, useParams } from "@tanstack/react-router"
+import { useNavigate } from "@tanstack/react-router"
 
 export function Auth() {
   const [isLogin, setIsLogin] = useState(true)
@@ -11,7 +11,6 @@ export function Auth() {
   const [error, setError] = useState("")
 
   const navigate = useNavigate()
-  const { countryCode } = useParams({ strict: false })
   const loginMutation = useLogin()
   const registerMutation = useRegister()
 
@@ -30,27 +29,30 @@ export function Auth() {
           last_name: lastName,
         })
       }
-      navigate({ to: "/$countryCode/account", params: { countryCode: countryCode || "de" } })
+      navigate({
+        to: "/account",
+      })
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Authentication failed. Please try again."
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Authentication failed. Please try again."
       setError(message)
     }
   }
 
   return (
-    <div className="min-h-[60vh] flex items-center justify-center pt-32 pb-12 px-4">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-light mb-2">
-            {isLogin ? "Login to Your Account" : "Create Your Essentials Account"}
-          </h1>
-          <p className="text-neutral-600">
-            {isLogin
-              ? "Welcome back to Essentials"
-              : "Join Essentials for a personalized shopping experience"}
-          </p>
-        </div>
-
+    <div className="split-page auth">
+      <div className="split-media">
+        <img src="/images/collection.jpg" alt="" />
+      </div>
+      <div className="split-copy">
+        <h1>{isLogin ? "Sign in" : "Create account"}</h1>
+        <p>
+          {isLogin
+            ? "View your team’s orders and account details."
+            : "Keep your uniform orders together in one place."}
+        </p>
         <form onSubmit={handleSubmit} className="space-y-6">
           {!isLogin && (
             <div className="grid grid-cols-2 gap-4">
@@ -135,12 +137,12 @@ export function Auth() {
           <button
             type="submit"
             disabled={loginMutation.isPending || registerMutation.isPending}
-            className="w-full bg-neutral-900 text-white py-3 hover:bg-neutral-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="w-full primary"
           >
             {loginMutation.isPending || registerMutation.isPending
               ? "Processing..."
               : isLogin
-                ? "Login"
+                ? "Sign in"
                 : "Create Account"}
           </button>
         </form>
@@ -152,11 +154,11 @@ export function Auth() {
               setIsLogin(!isLogin)
               setError("")
             }}
-            className="text-neutral-600 hover:text-neutral-900 text-sm"
+            className="text-sm font-semibold underline underline-offset-4"
           >
             {isLogin
               ? "Don't have an account? Register"
-              : "Already have an account? Login"}
+              : "Already have an account? Sign in"}
           </button>
         </div>
       </div>

@@ -1,7 +1,10 @@
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap");
 @import "tailwindcss";
 @config "../../tailwind.config.js";
 @import "./theme.css";
+@import "@fontsource-variable/manrope/index.css";
+@import "./studio.css";
+@import "./uniform.css";
+@import "./checkout.css";
 
 @layer base {
   :root {
@@ -19,7 +22,7 @@
 @layer components {
   /* Content container */
   .content-container {
-    @apply max-w-[1440px] w-full mx-auto px-12 md:px-24 lg:px-32 xl:px-40;
+    @apply max-w-[1440px] w-full mx-auto px-5 md:px-12 lg:px-20;
   }
 }
 

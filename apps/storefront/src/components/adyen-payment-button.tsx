@@ -11,10 +11,9 @@ import { Button } from "@/components/ui/button"
 import { useCompleteCartOrder } from "@/lib/hooks/use-checkout"
 import { CheckoutStepKey } from "@/lib/types/global"
 import { isAdyen } from "@/lib/utils/checkout"
-import { getCountryCodeFromPath } from "@/lib/utils/region"
 import { sdk } from "@/lib/utils/sdk"
 import { HttpTypes } from "@medusajs/types"
-import { useLocation, useNavigate, useSearch } from "@tanstack/react-router"
+import { useNavigate, useSearch } from "@tanstack/react-router"
 import { useEffect, useRef, useState } from "react"
 
 const clientKey = import.meta.env.VITE_ADYEN_CLIENT_KEY
@@ -46,9 +45,7 @@ const AdyenPaymentButton = ({
   const containerRef = useRef<HTMLDivElement>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const navigate = useNavigate()
-  const location = useLocation()
-  const countryCode = getCountryCodeFromPath(location.pathname) || "us"
-  const { redirectResult } = useSearch({ from: "/$countryCode/checkout" })
+  const { redirectResult } = useSearch({ from: "/checkout" })
   const completeOrderMutation = useCompleteCartOrder()
 
   const session = cart.payment_collection?.payment_sessions?.find((s) =>
@@ -74,8 +71,8 @@ const AdyenPaymentButton = ({
       const order = await completeOrderMutation.mutateAsync()
 
       navigate({
-        to: "/$countryCode/order/$orderId/confirmed",
-        params: { countryCode, orderId: order.id },
+        to: "/order/$orderId/confirmed",
+        params: { orderId: order.id },
         replace: true,
       })
       return undefined
@@ -115,8 +112,8 @@ const AdyenPaymentButton = ({
     }
 
     navigate({
-      to: "/$countryCode/checkout",
-      params: { countryCode },
+      to: "/checkout",
+
       search: { step: CheckoutStepKey.REVIEW },
       replace: true,
     })
@@ -158,13 +155,14 @@ const AdyenPaymentButton = ({
     }
 
     const mount = async () => {
-      const { AdyenCheckout, Dropin, Card, ApplePay, GooglePay } =
-        await import("@adyen/adyen-web")
+      const { AdyenCheckout, Dropin, Card, ApplePay, GooglePay } = await import(
+        "@adyen/adyen-web"
+      )
 
       const checkout = await AdyenCheckout({
         clientKey,
         environment,
-        locale: "en-US",
+        locale: "en-IN",
         countryCode: cart.billing_address?.country_code?.toUpperCase(),
         amount: {
           value: session.data?.amount as number,
@@ -181,7 +179,7 @@ const AdyenPaymentButton = ({
               store_payment_method: state.data.storePaymentMethod,
               origin: window.location.origin,
               // Used when the shopper's bank redirects them for authentication.
-              return_url: `${window.location.origin}/${countryCode}/checkout?step=review`,
+              return_url: `${window.location.origin}/checkout?step=review`,
             }),
             actions
           )

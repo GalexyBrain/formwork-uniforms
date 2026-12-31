@@ -1,22 +1,20 @@
 const Privacy = () => {
   return (
-    <div className="min-h-screen bg-white">
-      <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
+    <div className="info-page">
+      <div className="mx-auto max-w-4xl">
         <h1 className="mb-8 text-4xl font-light tracking-tight text-neutral-900">
           Privacy Policy
         </h1>
 
         <div className="space-y-8 text-neutral-600">
-          <p className="text-sm text-neutral-500">
-            Last updated: January 2025
-          </p>
+          <p className="text-sm text-neutral-500">Last updated: January 2025</p>
 
           <section className="space-y-4">
             <h2 className="text-2xl font-light text-neutral-900">
               1. Introduction
             </h2>
             <p>
-              At Essentials, we are committed to protecting your privacy and
+              At Formwork, we are committed to protecting your privacy and
               ensuring the security of your personal information. This Privacy
               Policy explains how we collect, use, share, and protect your data
               when you visit our website or make a purchase from our store.
@@ -39,7 +37,10 @@ const Privacy = () => {
             <ul className="list-inside list-disc space-y-2 pl-4">
               <li>Name and contact information (email, phone number)</li>
               <li>Billing and shipping addresses</li>
-              <li>Payment information (processed securely through third-party payment processors)</li>
+              <li>
+                Payment information (processed securely through third-party
+                payment processors)
+              </li>
               <li>Order history and preferences</li>
               <li>Account credentials (username, password)</li>
             </ul>
@@ -151,7 +152,9 @@ const Privacy = () => {
             </p>
             <ul className="list-inside list-disc space-y-2 pl-4">
               <li>SSL/TLS encryption for data transmission</li>
-              <li>Secure payment processing through PCI-DSS compliant providers</li>
+              <li>
+                Secure payment processing through PCI-DSS compliant providers
+              </li>
               <li>Regular security audits and updates</li>
               <li>Access controls and authentication measures</li>
               <li>Employee training on data protection</li>
@@ -195,8 +198,11 @@ const Privacy = () => {
               </li>
             </ul>
             <p>
-              To exercise these rights, please contact us at
-              privacy@essentials.com or through our contact form.
+              To exercise these rights, please visit{" "}
+              <a className="underline" href="./contact">
+                Order help
+              </a>
+              .
             </p>
           </section>
 
@@ -271,16 +277,9 @@ const Privacy = () => {
               Privacy Policy or our data practices, please contact us:
             </p>
             <div className="mt-4 space-y-2 rounded-lg bg-neutral-50 p-6">
-              <p>
-                <strong>Email:</strong> privacy@essentials.com
-              </p>
-              <p>
-                <strong>General Inquiries:</strong> hello@essentials.com
-              </p>
-              <p>
-                <strong>Customer Service:</strong> Available Monday-Friday, 9am-5pm
-                CET
-              </p>
+              <a className="underline" href="./contact">
+                Contact support
+              </a>
             </div>
           </section>
 
@@ -315,13 +314,19 @@ const Privacy = () => {
             </p>
             <ul className="list-inside list-disc space-y-2 pl-4">
               <li>Right to know what personal information is collected</li>
-              <li>Right to know if personal information is sold or disclosed</li>
+              <li>
+                Right to know if personal information is sold or disclosed
+              </li>
               <li>Right to opt-out of the sale of personal information</li>
               <li>Right to non-discrimination for exercising CCPA rights</li>
             </ul>
             <p>
               We do not sell personal information. To exercise your CCPA rights,
-              contact us at privacy@essentials.com.
+              visit{" "}
+              <a className="underline" href="./contact">
+                Order help
+              </a>
+              .
             </p>
           </section>
         </div>

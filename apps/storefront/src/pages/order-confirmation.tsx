@@ -11,13 +11,15 @@ import { useLoaderData } from "@tanstack/react-router"
  */
 const OrderConfirmation = () => {
   const { order } = useLoaderData({
-    from: "/$countryCode/order/$orderId/confirmed",
+    from: "/order/$orderId/confirmed",
   })
 
   return (
-    <div className="content-container py-6 pt-40">
+    <div className="order-page confirmation">
       <h1 className="text-xl mb-2">Thank you for your order</h1>
-      <p className="text-secondary-text mb-6">Order #{order.display_id}</p>
+      <p className="text-secondary-text mb-6">
+        Keep your order number for reference.
+      </p>
       <OrderDetails order={order} />
     </div>
   )

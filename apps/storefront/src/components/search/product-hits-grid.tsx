@@ -7,14 +7,10 @@ import { useSearchSettled } from "@/lib/hooks/use-search-settled"
 import { useInfiniteHits, useInstantSearch } from "react-instantsearch"
 
 type ProductHitsGridProps = {
-  countryCode: string
   currencyCode: string
 }
 
-export const ProductHitsGrid = ({
-  countryCode,
-  currencyCode,
-}: ProductHitsGridProps) => {
+export const ProductHitsGrid = ({ currencyCode }: ProductHitsGridProps) => {
   const { items, showMore, isLastPage, showPrevious, isFirstPage } =
     useInfiniteHits<ProductGridHit>()
   const { status, error } = useInstantSearch()
@@ -68,7 +64,6 @@ export const ProductHitsGrid = ({
           <ProductHitCard
             key={hit.objectID}
             hit={hit}
-            countryCode={countryCode}
             currencyCode={currencyCode}
           />
         ))}

@@ -16,13 +16,17 @@ export const formatPrice = ({
   currency_code,
   minimumFractionDigits,
   maximumFractionDigits,
-  locale = "en-US",
+  locale = "en-IN",
 }: FormatPriceParams): string => {
   return currency_code && !isEmpty(currency_code)
     ? new Intl.NumberFormat(locale, {
         style: "currency",
         currency: currency_code,
-        minimumFractionDigits,
+        minimumFractionDigits:
+          minimumFractionDigits ??
+          (currency_code.toLowerCase() === "inr" && Number.isInteger(amount)
+            ? 0
+            : undefined),
         maximumFractionDigits,
       }).format(amount)
     : amount.toString()
@@ -30,7 +34,10 @@ export const formatPrice = ({
 
 // ============ PERCENTAGE DIFF ============
 
-export const getPricePercentageDiff = (original: number, calculated: number): string => {
+export const getPricePercentageDiff = (
+  original: number,
+  calculated: number
+): string => {
   const diff = original - calculated
   const decrease = (diff / original) * 100
 
@@ -50,14 +57,16 @@ type VariantWithCalculatedPrice = HttpTypes.StoreProductVariant & {
   }
 }
 
-export const getPricesForVariant = (variant: VariantWithCalculatedPrice | null | undefined): {
-  calculated_price_number: number;
-  calculated_price: string;
-  original_price_number: number;
-  original_price: string;
-  currency_code: string;
-  price_type: string;
-  percentage_diff: string;
+export const getPricesForVariant = (
+  variant: VariantWithCalculatedPrice | null | undefined
+): {
+  calculated_price_number: number
+  calculated_price: string
+  original_price_number: number
+  original_price: string
+  currency_code: string
+  price_type: string
+  percentage_diff: string
 } | null => {
   if (!variant?.calculated_price?.calculated_amount) {
     return null
@@ -75,7 +84,8 @@ export const getPricesForVariant = (variant: VariantWithCalculatedPrice | null |
       currency_code: variant.calculated_price.currency_code,
     }),
     currency_code: variant.calculated_price.currency_code,
-    price_type: variant.calculated_price.calculated_price?.price_list_type ?? "default",
+    price_type:
+      variant.calculated_price.calculated_price?.price_list_type ?? "default",
     percentage_diff: getPricePercentageDiff(
       variant.calculated_price.original_amount,
       variant.calculated_price.calculated_amount
@@ -90,25 +100,25 @@ export function getProductPrice({
   product: HttpTypes.StoreProduct
   variant_id?: string
 }): {
-  product: HttpTypes.StoreProduct;
+  product: HttpTypes.StoreProduct
   cheapestPrice: {
-    calculated_price_number: number;
-    calculated_price: string;
-    original_price_number: number;
-    original_price: string;
-    currency_code: string;
-    price_type: string;
-    percentage_diff: string;
-  } | null;
+    calculated_price_number: number
+    calculated_price: string
+    original_price_number: number
+    original_price: string
+    currency_code: string
+    price_type: string
+    percentage_diff: string
+  } | null
   variantPrice: {
-    calculated_price_number: number;
-    calculated_price: string;
-    original_price_number: number;
-    original_price: string;
-    currency_code: string;
-    price_type: string;
-    percentage_diff: string;
-  } | null;
+    calculated_price_number: number
+    calculated_price: string
+    original_price_number: number
+    original_price: string
+    currency_code: string
+    price_type: string
+    percentage_diff: string
+  } | null
 } {
   if (!product || !product.id) {
     throw new Error("No product provided")
@@ -153,54 +163,4 @@ export function getProductPrice({
     cheapestPrice: cheapestPrice(),
     variantPrice: variantPrice(),
   }
-}
-
-// ============ PRICE FILTER OPTIONS ============
-
-/**
- * Generate price filter options based on currency code
- * Adjusts ranges to be appropriate for the currency
- */
-export const getPriceFilterOptions = (currency_code: string) => {
-  const currencyUpper = currency_code.toUpperCase()
-  const symbol = formatPrice({ amount: 0, currency_code }).replace(/[\d.,]/g, "").trim()
-
-  // Define ranges based on currency
-  // EUR and USD have similar value ranges
-  if (currencyUpper === "EUR" || currencyUpper === "USD") {
-    return [
-      { id: "0-50", label: `Under ${symbol}50`, min: 0, max: 50 },
-      { id: "50-100", label: `${symbol}50 - ${symbol}100`, min: 50, max: 100 },
-      { id: "100-150", label: `${symbol}100 - ${symbol}150`, min: 100, max: 150 },
-      { id: "150-plus", label: `${symbol}150+`, min: 150, max: Infinity },
-    ]
-  }
-  
-  // GBP - slightly adjust ranges
-  if (currencyUpper === "GBP") {
-    return [
-      { id: "0-40", label: `Under ${symbol}40`, min: 0, max: 40 },
-      { id: "40-80", label: `${symbol}40 - ${symbol}80`, min: 40, max: 80 },
-      { id: "80-120", label: `${symbol}80 - ${symbol}120`, min: 80, max: 120 },
-      { id: "120-plus", label: `${symbol}120+`, min: 120, max: Infinity },
-    ]
-  }
-
-  // DKK - Danish Krone has higher numerical values
-  if (currencyUpper === "DKK") {
-    return [
-      { id: "0-350", label: `Under ${symbol}350`, min: 0, max: 350 },
-      { id: "350-700", label: `${symbol}350 - ${symbol}700`, min: 350, max: 700 },
-      { id: "700-1050", label: `${symbol}700 - ${symbol}1050`, min: 700, max: 1050 },
-      { id: "1050-plus", label: `${symbol}1050+`, min: 1050, max: Infinity },
-    ]
-  }
-
-  // Default fallback (same as USD/EUR)
-  return [
-    { id: "0-50", label: `Under ${symbol}50`, min: 0, max: 50 },
-    { id: "50-100", label: `${symbol}50 - ${symbol}100`, min: 50, max: 100 },
-    { id: "100-150", label: `${symbol}100 - ${symbol}150`, min: 100, max: 150 },
-    { id: "150-plus", label: `${symbol}150+`, min: 150, max: Infinity },
-  ]
 }

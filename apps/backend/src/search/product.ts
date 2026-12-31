@@ -13,7 +13,7 @@ import {
 
 import { ProductOptionRow, toOptionValues } from "./helpers/option-values"
 import { loadPricing, priceFields, toProductPricing } from "./helpers/pricing"
-import { resolveProductIds } from "./helpers/resolve-product-ids"
+import { resolveProductIds, type SearchContext } from "./helpers/resolve-product-ids"
 
 const PRODUCT_GRAPH_FIELDS = [
   "id",
@@ -111,7 +111,7 @@ const source = {
   fields: PRODUCT_GRAPH_FIELDS,
   transform: async (
     rows: ProductRow[],
-    context: SearchTypes.SearchIngestionContext
+    context: SearchContext
   ) => {
     const pricing = await loadPricing(
       rows.map((row) => row.id),

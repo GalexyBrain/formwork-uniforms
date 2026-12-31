@@ -1,3 +1,4 @@
+import { useCartRegionSync } from "@/lib/hooks/use-cart-region-sync"
 import ErrorBoundary from "@/components/error-boundary"
 import Footer from "@/components/footer"
 import { Navbar } from "@/components/navbar"
@@ -10,6 +11,7 @@ const Layout = () => {
     <ToastProvider>
       <CartProvider>
         <div className="min-h-screen flex flex-col">
+          <SyncCart />
           <Navbar />
 
           <main className="relative flex-1 z-0">
@@ -26,3 +28,8 @@ const Layout = () => {
 }
 
 export default Layout
+
+function SyncCart() {
+  useCartRegionSync("in")
+  return null
+}

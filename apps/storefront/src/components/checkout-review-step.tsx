@@ -3,12 +3,16 @@ import PaymentButton from "@/components/payment-button"
 import PaymentMethodInfo from "@/components/payment-method-info"
 import { Button } from "@/components/ui/button"
 import { Price } from "@/components/ui/price"
-import { getActivePaymentSession, isPaidWithGiftCard } from "@/lib/utils/checkout"
+import {
+  isManual,
+  getActivePaymentSession,
+  isPaidWithGiftCard,
+} from "@/lib/utils/checkout"
 import { HttpTypes } from "@medusajs/types"
 
 interface ReviewStepProps {
-  cart: HttpTypes.StoreCart;
-  onBack: () => void;
+  cart: HttpTypes.StoreCart
+  onBack: () => void
 }
 
 const ReviewStep = ({ cart, onBack }: ReviewStepProps) => {
@@ -17,7 +21,10 @@ const ReviewStep = ({ cart, onBack }: ReviewStepProps) => {
 
   return (
     <div className="flex flex-col gap-8">
-      {/* Delivery Information */}
+      <div className="break-all">
+        <h3 className="font-semibold !text-base">Order email</h3>
+        {cart.email}
+      </div>
       {cart.shipping_address && (
         <>
           <div className="flex flex-col gap-2">
@@ -72,11 +79,15 @@ const ReviewStep = ({ cart, onBack }: ReviewStepProps) => {
       </div>
 
       <p className="text-sm text-zinc-600">
-        When you place your order, your payment will be authorized and we'll
-        start processing your order.
+        {isManual(activeSession?.provider_id)
+          ? "Placing your order sends it to the team for review. Payment is handled separately."
+          : "Check your delivery and payment details before placing the order."}
       </p>
 
-      {/* Action Buttons */}
+      <div className="flex justify-between font-bold lg:hidden">
+        Order total{" "}
+        <Price price={cart.total} currencyCode={cart.currency_code} />
+      </div>
       <div className="flex items-center gap-4">
         <Button variant="secondary" onClick={onBack}>
           Back

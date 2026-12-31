@@ -2,13 +2,10 @@ import CheckoutProgress from "@/components/checkout-progress"
 import { CartEmpty } from "@/components/cart"
 import { StripeElementsProvider } from "@/components/stripe-elements-provider"
 import { Loading } from "@/components/ui/loading"
+import { isPaidWithGiftCard } from "@/lib/utils/checkout"
 import { useCart } from "@/lib/hooks/use-cart"
 import { type CheckoutStep, CheckoutStepKey } from "@/lib/types/global"
-import {
-  useLoaderData,
-  useLocation,
-  useNavigate,
-} from "@tanstack/react-router"
+import { useLoaderData, useNavigate } from "@tanstack/react-router"
 import { lazy, Suspense, useCallback, useEffect, useMemo } from "react"
 
 const DeliveryStep = lazy(() => import("@/components/checkout-delivery-step"))
@@ -18,11 +15,10 @@ const ReviewStep = lazy(() => import("@/components/checkout-review-step"))
 const CheckoutSummary = lazy(() => import("@/components/checkout-summary"))
 
 const Checkout = () => {
-  const { step } = useLoaderData({
-    from: "/$countryCode/checkout",
+  const { step, region } = useLoaderData({
+    from: "/checkout",
   })
-  const { data: cart, isLoading: cartLoading } = useCart()
-  const location = useLocation()
+  const { data: cart, isLoading: cartLoading, error, refetch } = useCart()
   const navigate = useNavigate()
 
   const steps: CheckoutStep[] = useMemo(() => {
@@ -31,7 +27,11 @@ const Checkout = () => {
         key: CheckoutStepKey.ADDRESSES,
         title: "Addresses",
         description: "Enter your shipping and billing addresses.",
-        completed: !!(cart?.shipping_address && cart?.billing_address),
+        completed:
+          !!cart?.shipping_address?.address_1 &&
+          !!cart.billing_address?.address_1 &&
+          cart.shipping_address.country_code === "in" &&
+          cart.billing_address?.country_code === "in",
       },
       {
         key: CheckoutStepKey.DELIVERY,
@@ -44,7 +44,10 @@ const Checkout = () => {
         title: "Payment",
         description:
           "Select a payment method. You won't be charged until you place your order.",
-        completed: !!cart?.payment_collection?.payment_sessions?.length,
+        completed:
+          !!cart &&
+          (isPaidWithGiftCard(cart) ||
+            !!cart.payment_collection?.payment_sessions?.length),
       },
       {
         key: CheckoutStepKey.REVIEW,
@@ -63,11 +66,12 @@ const Checkout = () => {
   const goToStep = useCallback(
     (stepKey: CheckoutStepKey) => {
       navigate({
-        to: `${location.pathname}?step=${stepKey}`,
+        to: "/checkout",
+        search: { step: stepKey },
         replace: true,
       })
     },
-    [navigate, location.pathname]
+    [navigate]
   )
 
   useEffect(() => {
@@ -121,85 +125,98 @@ const Checkout = () => {
   const isPaymentOrReview =
     step === CheckoutStepKey.PAYMENT || step === CheckoutStepKey.REVIEW
 
+  if (error)
+    return (
+      <div className="order-page" role="alert">
+        Couldn’t load checkout.{" "}
+        <button className="underline" onClick={() => void refetch()}>
+          Try again
+        </button>
+      </div>
+    )
+  if (cartLoading)
+    return (
+      <div className="order-page">
+        <Loading />
+      </div>
+    )
+  if (cart && cart.region_id !== region.id)
+    return (
+      <div className="order-page" role="status">
+        Updating prices for {region.name}.{" "}
+        <button className="underline" onClick={() => window.location.reload()}>
+          Retry
+        </button>
+      </div>
+    )
+  if (!cart?.items?.length)
+    return (
+      <div className="order-page">
+        <CartEmpty />
+      </div>
+    )
   return (
-    <div className="content-container pt-40 pb-8 flex flex-col gap-8">
+    <div className="order-page checkout">
+      <h1>Checkout</h1>
       {/* Progress Steps */}
       <CheckoutProgress
         steps={steps}
         currentStepIndex={currentStepIndex}
         handleStepChange={goToStep}
       />
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-24">
-        <div className="flex flex-col gap-1 lg:col-span-2">
-          <h2 className="text-zinc-900 text-xl">
-            {steps[currentStepIndex].title}
-          </h2>
-          <p className="text-base font-medium text-zinc-600">
-            {steps[currentStepIndex].description}
-          </p>
-        </div>
-        <div className="flex flex-col gap-1">
-          <h2 className="text-zinc-900 text-xl">Order Summary</h2>
-        </div>
-      </div>
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-24">
-        {/* Left Column - Checkout Steps */}
-        <div className="space-y-6 lg:col-span-2">
+      <div className="checkout-grid">
+        <div className="space-y-6 min-w-0">
+          <div key={step}>
+            <h2>{steps[currentStepIndex].title}</h2>
+            <p className="text-zinc-600 mt-2">
+              {steps[currentStepIndex].description}
+            </p>
+          </div>
           <Suspense fallback={<Loading />}>
-            {cartLoading && <Loading />}
-            {cart && (
-              <>
-                {/* Address Step */}
-                {step === CheckoutStepKey.ADDRESSES && (
-                  <AddressStep cart={cart} onNext={handleNext} />
-                )}
+            {/* Address Step */}
+            {step === CheckoutStepKey.ADDRESSES && (
+              <AddressStep cart={cart} onNext={handleNext} />
+            )}
 
-                {/* Delivery Step */}
-                {step === CheckoutStepKey.DELIVERY && (
-                  <DeliveryStep
+            {/* Delivery Step */}
+            {step === CheckoutStepKey.DELIVERY && (
+              <DeliveryStep
+                cart={cart}
+                onNext={handleNext}
+                onBack={handleBack}
+              />
+            )}
+
+            {/* Payment and Review Steps. The payment step stays mounted during review, so the card details
+                    entered in Stripe's payment element can be confirmed when placing the order. */}
+            {isPaymentOrReview && (
+              <StripeElementsProvider cart={cart}>
+                <div
+                  style={{
+                    visibility:
+                      step !== CheckoutStepKey.PAYMENT ? "hidden" : "visible",
+                    overflow:
+                      step !== CheckoutStepKey.PAYMENT ? "hidden" : "auto",
+                    height: step !== CheckoutStepKey.PAYMENT ? 0 : "auto",
+                  }}
+                >
+                  <PaymentStep
                     cart={cart}
                     onNext={handleNext}
                     onBack={handleBack}
                   />
+                </div>
+                {step === CheckoutStepKey.REVIEW && (
+                  <ReviewStep cart={cart} onBack={handleBack} />
                 )}
-
-                {/* Payment and Review Steps. The payment step stays mounted during review, so the card details
-                    entered in Stripe's payment element can be confirmed when placing the order. */}
-                {isPaymentOrReview && (
-                  <StripeElementsProvider cart={cart}>
-                    <div
-                      style={{
-                        visibility:
-                          step !== CheckoutStepKey.PAYMENT
-                            ? "hidden"
-                            : "visible",
-                        overflow:
-                          step !== CheckoutStepKey.PAYMENT ? "hidden" : "auto",
-                        height:
-                          step !== CheckoutStepKey.PAYMENT ? 0 : "auto",
-                      }}
-                    >
-                      <PaymentStep
-                        cart={cart}
-                        onNext={handleNext}
-                        onBack={handleBack}
-                      />
-                    </div>
-                    {step === CheckoutStepKey.REVIEW && (
-                      <ReviewStep cart={cart} onBack={handleBack} />
-                    )}
-                  </StripeElementsProvider>
-                )}
-              </>
+              </StripeElementsProvider>
             )}
           </Suspense>
         </div>
 
         {/* Right Column - Order Summary */}
         <Suspense fallback={<Loading />}>
-          {cartLoading && <Loading />}
-          {cart && <CheckoutSummary cart={cart} />}
-          {!cart && !cartLoading && <CartEmpty />}
+          <CheckoutSummary cart={cart} />
         </Suspense>
       </div>
     </div>

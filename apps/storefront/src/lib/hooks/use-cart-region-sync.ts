@@ -1,25 +1,24 @@
 import { useEffect, useRef } from "react"
+import { useToast } from "@/lib/hooks/use-toast"
 import { useCart, useUpdateCart } from "@/lib/hooks/use-cart"
 import { useRegions } from "@/lib/hooks/use-regions"
 
-/**
- * Hook that automatically syncs the cart's region when the URL country code changes.
- * This ensures the cart shows correct prices and the checkout shows correct countries
- * when users navigate directly to different country URLs.
- */
+// Reprice saved carts created before the switch to India-only ordering.
 export const useCartRegionSync = (countryCode: string) => {
   const { data: cart } = useCart()
-  const { data: regions } = useRegions({ fields: "id, currency_code, *countries" })
+  const { data: regions } = useRegions({
+    fields: "id, currency_code, *countries",
+  })
   const updateCartMutation = useUpdateCart()
-  const isUpdatingRef = useRef(false)
+  const attempted = useRef("")
+  const { showToast } = useToast()
 
   useEffect(() => {
     // Don't run if we're already updating or don't have necessary data
-    if (isUpdatingRef.current || !cart || !regions || !countryCode) {
+    if (!cart || !regions || !countryCode) {
       return
     }
 
-    // Find the region that matches the current URL country code
     const targetRegion = regions.find((r) =>
       r.countries?.some((c) => c.iso_2 === countryCode.toLowerCase())
     )
@@ -32,17 +31,21 @@ export const useCartRegionSync = (countryCode: string) => {
     const cartRegionId = cart.region_id
     const needsUpdate = cartRegionId !== targetRegion.id
 
-    if (needsUpdate) {
-      isUpdatingRef.current = true
-      
-      updateCartMutation.mutate(
-        { region_id: targetRegion.id },
-        {
-          onSettled: () => {
-            isUpdatingRef.current = false
-          },
-        }
-      )
+    const key = cart.id + "-" + targetRegion.id
+    if (!needsUpdate) {
+      attempted.current = ""
+      return
     }
-  }, [cart, regions, countryCode, updateCartMutation])
+    if (attempted.current === key || updateCartMutation.isPending) return
+    attempted.current = key
+    updateCartMutation.mutate(
+      { region_id: targetRegion.id },
+      {
+        onError: () =>
+          showToast(
+            "Could not update the cart currency. Refresh before checkout."
+          ),
+      }
+    )
+  }, [cart, regions, countryCode, updateCartMutation, showToast])
 }

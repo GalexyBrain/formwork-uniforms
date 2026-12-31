@@ -5,17 +5,15 @@ const NotFound = () => {
   const location = useLocation()
 
   return (
-    <div className="content-container py-12">
+    <div className="order-page">
       <div className="min-h-[50vh] flex flex-col items-center justify-center text-center">
-        <div className="max-w-md space-y-6">
+        <div className="max-w-2xl space-y-6">
           {/* Large 404 */}
-          <h1 className="text-8xl font-light text-zinc-900">404</h1>
+          <p className="text-accent text-lg font-bold">404</p>
 
           {/* Main message */}
           <div className="space-y-2">
-            <h1 className="text-xl font-bold text-zinc-900">
-              Page not found
-            </h1>
+            <h1 className="text-xl font-bold text-zinc-900">Page not found</h1>
 
             <p className="text-zinc-600">
               The page you're looking for doesn't exist or has been moved.

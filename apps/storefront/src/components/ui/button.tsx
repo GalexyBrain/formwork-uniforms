@@ -4,9 +4,9 @@ type ButtonProps = React.DetailedHTMLProps<
   React.ButtonHTMLAttributes<HTMLButtonElement>,
   HTMLButtonElement
 > & {
-  variant?: "primary" | "secondary" | "danger" | "transparent";
-  size?: "full" | "fit";
-};
+  variant?: "primary" | "secondary" | "danger" | "transparent"
+  size?: "full" | "fit"
+}
 
 export const Button = ({
   variant = "primary",
@@ -26,8 +26,7 @@ export const Button = ({
         size === "full" && "w-full",
         size === "fit" && "w-fit",
         {
-          "bg-zinc-800 text-white hover:bg-zinc-700 active:bg-zinc-600 border-transparent":
-            variant === "primary",
+          "primary border-transparent": variant === "primary",
           "bg-white text-zinc-900 hover:bg-zinc-100 active:bg-zinc-200 border-zinc-900":
             variant === "secondary",
           "bg-rose-500 text-white hover:bg-rose-600 active:bg-rose-900 border-transparent":

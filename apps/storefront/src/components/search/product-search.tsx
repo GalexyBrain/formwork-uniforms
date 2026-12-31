@@ -21,13 +21,11 @@ import { useMemo } from "react"
 import { Configure, InstantSearch } from "react-instantsearch"
 
 type ProductSearchProps = {
-  countryCode: string
   currencyCode: string
   pinnedFilters?: PinnedFilters
 }
 
 export const ProductSearch = ({
-  countryCode,
   currencyCode,
   pinnedFilters,
 }: ProductSearchProps) => {
@@ -56,7 +54,9 @@ export const ProductSearch = ({
 
   return (
     <ClientOnly
-      fallback={<div className="py-12 text-neutral-600">Loading products...</div>}
+      fallback={
+        <div className="py-12 text-neutral-600">Loading products...</div>
+      }
     >
       <InstantSearch
         indexName={PRODUCT_INDEX_NAME}
@@ -96,10 +96,7 @@ export const ProductSearch = ({
 
             <AppliedRefinements currencyCode={currencyCode} />
 
-            <ProductHitsGrid
-              countryCode={countryCode}
-              currencyCode={currencyCode}
-            />
+            <ProductHitsGrid currencyCode={currencyCode} />
           </div>
         </div>
       </InstantSearch>

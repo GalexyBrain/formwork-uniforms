@@ -1,12 +1,15 @@
 @theme {
   /* Font Family */
-  --font-sans:
-    Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    "Helvetica Neue", Ubuntu, sans-serif;
-  --font-display:
-    Outfit, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  
-  /* Brand Colors - Scandinavian Athleisure Palette */
+  --font-sans: "Manrope Variable", Arial, sans-serif;
+  --font-display: var(--font-sans);
+  --color-ink: #0a1d3e;
+  --color-paper: #faf8f2;
+  --color-accent: #ee492b;
+  --color-zinc-900: var(--color-ink);
+  --color-neutral-900: var(--color-ink);
+  --color-neutral-50: var(--color-paper);
+  --color-zinc-600: #526073;
+  --color-neutral-600: #526073;
   --color-sand-50: #faf9f7;
   --color-sand-100: #f5f3ef;
   --color-sand-200: #ebe8e0;

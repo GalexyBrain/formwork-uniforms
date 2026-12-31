@@ -40,15 +40,10 @@ export const hitPricing = (hit: ProductGridHit, currencyCode: string) => {
 
 type ProductHitCardProps = {
   hit: ProductGridHit
-  countryCode: string
   currencyCode: string
 }
 
-export const ProductHitCard = ({
-  hit,
-  countryCode,
-  currencyCode,
-}: ProductHitCardProps) => {
+export const ProductHitCard = ({ hit, currencyCode }: ProductHitCardProps) => {
   // Without a handle there is no product page to link to.
   if (!hit.handle) {
     return null
@@ -64,8 +59,8 @@ export const ProductHitCard = ({
 
   return (
     <Link
-      to="/$countryCode/products/$handle"
-      params={{ countryCode, handle: hit.handle }}
+      to="/products/$handle"
+      params={{ handle: hit.handle }}
       className="group flex flex-col w-full"
       data-testid="product-hit-card"
     >

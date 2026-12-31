@@ -1,22 +1,20 @@
 const Terms = () => {
   return (
-    <div className="min-h-screen bg-white">
-      <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
+    <div className="info-page">
+      <div className="mx-auto max-w-4xl">
         <h1 className="mb-8 text-4xl font-light tracking-tight text-neutral-900">
           Terms of Service
         </h1>
 
         <div className="space-y-8 text-neutral-600">
-          <p className="text-sm text-neutral-500">
-            Last updated: January 2025
-          </p>
+          <p className="text-sm text-neutral-500">Last updated: January 2025</p>
 
           <section className="space-y-4">
             <h2 className="text-2xl font-light text-neutral-900">
               1. Agreement to Terms
             </h2>
             <p>
-              Welcome to Essentials. By accessing or using our website and
+              Welcome to Formwork. By accessing or using our website and
               services, you agree to be bound by these Terms of Service and all
               applicable laws and regulations. If you do not agree with any part
               of these terms, you may not use our services.
@@ -41,9 +39,7 @@ const Terms = () => {
             </p>
             <ul className="list-inside list-disc space-y-2 pl-4">
               <li>In any way that violates applicable laws or regulations</li>
-              <li>
-                To transmit harmful, offensive, or inappropriate content
-              </li>
+              <li>To transmit harmful, offensive, or inappropriate content</li>
               <li>
                 To impersonate any person or entity or misrepresent your
                 affiliation
@@ -78,12 +74,14 @@ const Terms = () => {
               are accurate, complete, or error-free.
             </p>
 
-            <h3 className="mt-6 text-xl font-light text-neutral-800">Pricing</h3>
+            <h3 className="mt-6 text-xl font-light text-neutral-800">
+              Pricing
+            </h3>
             <p>
-              All prices are displayed in the currency selected for your region.
-              Prices are subject to change without notice. We reserve the right
-              to modify prices at any time, but changes will not affect orders
-              already placed and confirmed.
+              All prices are displayed in Indian rupees (INR). Prices are
+              subject to change without notice. We reserve the right to modify
+              prices at any time, but changes will not affect orders already
+              placed and confirmed.
             </p>
             <p>
               In the event of a pricing error, we reserve the right to cancel
@@ -116,7 +114,9 @@ const Terms = () => {
               product information, or suspected fraudulent activity.
             </p>
 
-            <h3 className="mt-6 text-xl font-light text-neutral-800">Payment</h3>
+            <h3 className="mt-6 text-xl font-light text-neutral-800">
+              Payment
+            </h3>
             <p>
               Payment is required at the time of purchase. We accept major
               credit cards, digital wallets, and Klarna. All payments are
@@ -144,9 +144,9 @@ const Terms = () => {
               5. Shipping and Delivery
             </h2>
             <p>
-              We offer free standard shipping on all orders worldwide. Delivery
-              times vary by destination and are estimates only. We are not
-              responsible for delays caused by shipping carriers, customs, or
+              We deliver within India. Shipping charges are shown at checkout.
+              Delivery times vary by destination and are estimates only. We are
+              not responsible for delays caused by shipping carriers or
               unforeseen circumstances.
             </p>
             <p>
@@ -155,8 +155,8 @@ const Terms = () => {
               report any issues to our customer service team immediately.
             </p>
             <p>
-              For complete shipping information, delivery timeframes by region,
-              and tracking details, please visit our{" "}
+              For complete shipping information, delivery timeframes, and
+              tracking details, please visit our{" "}
               <a href="/shipping" className="underline hover:text-neutral-900">
                 Shipping page
               </a>
@@ -195,7 +195,7 @@ const Terms = () => {
             </h2>
             <p>
               All content on our website, including text, graphics, logos,
-              images, videos, and software, is the property of Essentials or its
+              images, videos, and software, is the property of Formwork or its
               licensors and is protected by intellectual property laws.
             </p>
             <p>
@@ -204,8 +204,8 @@ const Terms = () => {
               content from our website without our express written permission.
             </p>
             <p>
-              The Essentials name, logo, and all related product names, designs,
-              and slogans are trademarks of Essentials. You may not use these
+              The Formwork name, logo, and all related product names, designs,
+              and slogans are trademarks of Formwork. You may not use these
               marks without our prior written consent.
             </p>
           </section>
@@ -237,7 +237,7 @@ const Terms = () => {
               9. Limitation of Liability
             </h2>
             <p>
-              To the fullest extent permitted by law, Essentials and its
+              To the fullest extent permitted by law, Formwork and its
               affiliates, officers, directors, employees, and agents shall not
               be liable for any indirect, incidental, special, consequential, or
               punitive damages arising out of or related to your use of our
@@ -277,9 +277,9 @@ const Terms = () => {
               11. Indemnification
             </h2>
             <p>
-              You agree to indemnify, defend, and hold harmless Essentials and
-              its affiliates, officers, directors, employees, and agents from
-              any claims, liabilities, damages, losses, costs, or expenses
+              You agree to indemnify, defend, and hold harmless Formwork and its
+              affiliates, officers, directors, employees, and agents from any
+              claims, liabilities, damages, losses, costs, or expenses
               (including reasonable attorneys' fees) arising out of or related
               to:
             </p>
@@ -312,7 +312,7 @@ const Terms = () => {
             </h2>
             <p>
               Our website may contain links to third-party websites or services
-              that are not owned or controlled by Essentials. We are not
+              that are not owned or controlled by Formwork. We are not
               responsible for the content, privacy policies, or practices of any
               third-party websites.
             </p>
@@ -379,7 +379,7 @@ const Terms = () => {
             <p>
               These Terms of Service, together with our Privacy Policy and any
               other legal notices published on our website, constitute the
-              entire agreement between you and Essentials regarding your use of
+              entire agreement between you and Formwork regarding your use of
               our website and services.
             </p>
           </section>
@@ -393,16 +393,9 @@ const Terms = () => {
               please contact us:
             </p>
             <div className="mt-4 space-y-2 rounded-lg bg-neutral-50 p-6">
-              <p>
-                <strong>Email:</strong> hello@essentials.com
-              </p>
-              <p>
-                <strong>Legal Inquiries:</strong> legal@essentials.com
-              </p>
-              <p>
-                <strong>Customer Service:</strong> Available Monday-Friday, 9am-5pm
-                CET
-              </p>
+              <a className="underline" href="./contact">
+                Contact support
+              </a>
             </div>
           </section>
 

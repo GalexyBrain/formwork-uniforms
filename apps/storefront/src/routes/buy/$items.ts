@@ -30,14 +30,20 @@ export const Route = createFileRoute("/buy/$items")({
   server: {
     handlers: {
       GET: async ({ request, params }) => {
-        const noStore = { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" }
+        const noStore = {
+          "Cache-Control": "no-store",
+          "Referrer-Policy": "no-referrer",
+        }
 
         const items = parseItems(params.items)
         if (!items) {
-          return new Response("Malformed permalink. Use /buy/{variant_id}:{quantity},...", {
-            status: 400,
-            headers: noStore,
-          })
+          return new Response(
+            "Malformed permalink. Use /buy/{variant_id}:{quantity},...",
+            {
+              status: 400,
+              headers: noStore,
+            }
+          )
         }
 
         const url = new URL(request.url)
@@ -46,10 +52,13 @@ export const Route = createFileRoute("/buy/$items")({
           url.searchParams.get("context/address_country") ?? undefined
         )
         if (!resolved) {
-          return new Response("This store does not ship to the requested country", {
-            status: 400,
-            headers: noStore,
-          })
+          return new Response(
+            "This store does not ship to the requested country",
+            {
+              status: 400,
+              headers: noStore,
+            }
+          )
         }
 
         const missing = await findMissingVariantIds(
@@ -67,17 +76,20 @@ export const Route = createFileRoute("/buy/$items")({
         try {
           cartId = await createCartWithItems(resolved.region.id, items)
         } catch {
-          return new Response("One or more items in this link can't be purchased", {
-            status: 400,
-            headers: noStore,
-          })
+          return new Response(
+            "One or more items in this link can't be purchased",
+            {
+              status: 400,
+              headers: noStore,
+            }
+          )
         }
 
         return new Response(null, {
           status: 303,
           headers: {
             ...noStore,
-            Location: `/${resolved.countryCode}/checkout`,
+            Location: `/checkout`,
             "Set-Cookie": cartCookie(cartId),
           },
         })

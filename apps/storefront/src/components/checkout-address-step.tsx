@@ -4,68 +4,57 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { useSetCartAddresses } from "@/lib/hooks/use-checkout"
 import { AddressFormData } from "@/lib/types/global"
-import { getStoredCountryCode } from "@/lib/utils/region"
 import { HttpTypes } from "@medusajs/types"
 import { useState } from "react"
-import { sdk } from "@/lib/utils/sdk"
-import { useQuery } from "@tanstack/react-query"
 
 interface AddressStepProps {
-  cart: HttpTypes.StoreCart;
-  onNext: () => void;
+  cart: HttpTypes.StoreCart
+  onNext: () => void
 }
 
 const AddressStep = ({ cart, onNext }: AddressStepProps) => {
   const setAddressesMutation = useSetCartAddresses()
-  const [sameAsBilling, setSameAsBilling] = useState(true)
+
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isShippingAddressValid, setIsShippingAddressValid] = useState(false)
   const [isBillingAddressValid, setIsBillingAddressValid] = useState(false)
   const [email, setEmail] = useState(cart.email || "")
-  const storedCountryCode = getStoredCountryCode()
-
-  // Fetch all regions and countries for worldwide shipping
-  const { data: allCountries } = useQuery({
-    queryKey: ["regions", "all-countries"],
-    queryFn: async () => {
-      const { regions } = await sdk.store.region.list({
-        fields: "countries.*",
-      })
-      // Flatten all countries from all regions
-      const countries = regions?.flatMap((region: HttpTypes.StoreRegion) => region.countries || []) || []
-      return countries
-    },
-  })
-  // Get the default country from the cart's region
-  const defaultCountryCode = cart.region?.countries?.[0]?.iso_2 || storedCountryCode || ""
-
+  const savedShipping =
+    cart.shipping_address?.country_code === "in" ? cart.shipping_address : null
+  const savedBilling =
+    cart.billing_address?.country_code === "in" ? cart.billing_address : null
   const [shippingAddress, setShippingAddress] = useState<AddressFormData>({
-    first_name: cart.shipping_address?.first_name || "",
-    last_name: cart.shipping_address?.last_name || "",
-    company: cart.shipping_address?.company || "",
-    address_1: cart.shipping_address?.address_1 || "",
-    address_2: cart.shipping_address?.address_2 || "",
-    city: cart.shipping_address?.city || "",
-    postal_code: cart.shipping_address?.postal_code || "",
-    province: cart.shipping_address?.province || "",
-    country_code:
-      cart.shipping_address?.country_code || defaultCountryCode,
-    phone: cart.shipping_address?.phone || "",
+    first_name: savedShipping?.first_name || "",
+    last_name: savedShipping?.last_name || "",
+    company: savedShipping?.company || "",
+    address_1: savedShipping?.address_1 || "",
+    address_2: savedShipping?.address_2 || "",
+    city: savedShipping?.city || "",
+    postal_code: savedShipping?.postal_code || "",
+    province: savedShipping?.province || "",
+    country_code: "in",
+    phone: savedShipping?.phone || "",
   })
   const [billingAddress, setBillingAddress] = useState<AddressFormData>({
-    first_name: cart.billing_address?.first_name || "",
-    last_name: cart.billing_address?.last_name || "",
-    company: cart.billing_address?.company || "",
-    address_1: cart.billing_address?.address_1 || "",
-    address_2: cart.billing_address?.address_2 || "",
-    city: cart.billing_address?.city || "",
-    postal_code: cart.billing_address?.postal_code || "",
-    province: cart.billing_address?.province || "",
-    country_code: cart.billing_address?.country_code || defaultCountryCode,
-    phone: cart.billing_address?.phone || "",
+    first_name: savedBilling?.first_name || "",
+    last_name: savedBilling?.last_name || "",
+    company: savedBilling?.company || "",
+    address_1: savedBilling?.address_1 || "",
+    address_2: savedBilling?.address_2 || "",
+    city: savedBilling?.city || "",
+    postal_code: savedBilling?.postal_code || "",
+    province: savedBilling?.province || "",
+    country_code: "in",
+    phone: savedBilling?.phone || "",
   })
 
-
+  const [sameAsBilling, setSameAsBilling] = useState(
+    () =>
+      !savedBilling?.address_1 ||
+      (Object.keys(shippingAddress) as (keyof AddressFormData)[]).every(
+        (k) => shippingAddress[k] === billingAddress[k]
+      )
+  )
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -110,8 +99,6 @@ const AddressStep = ({ cart, onNext }: AddressStepProps) => {
     )
   }
 
-
-
   return (
     <div className="flex flex-col gap-8">
       <form onSubmit={handleSubmit} className="flex flex-col gap-8">
@@ -119,11 +106,12 @@ const AddressStep = ({ cart, onNext }: AddressStepProps) => {
           <h3 className="text-zinc-900 !text-base font-semibold">
             Shipping Address
           </h3>
-          {/* Shipping Address */}
+          <p className="text-sm text-zinc-600">
+            Fields marked * are required. Delivery is available within India.
+          </p>
           <AddressForm
             addressFormData={shippingAddress}
             setAddressFormData={setShippingAddress}
-            countries={allCountries}
             setIsFormValid={setIsShippingAddressValid}
           />
         </div>
@@ -148,9 +136,9 @@ const AddressStep = ({ cart, onNext }: AddressStepProps) => {
               Billing Address
             </h3>
             <AddressForm
+              prefix="billing-"
               addressFormData={billingAddress}
               setAddressFormData={setBillingAddress}
-              countries={allCountries}
               setIsFormValid={setIsBillingAddressValid}
             />
           </div>
@@ -159,24 +147,31 @@ const AddressStep = ({ cart, onNext }: AddressStepProps) => {
         {/* Email */}
         <div className="flex flex-col gap-2">
           <label htmlFor="email" className="block text-sm font-medium">
-            Email Address
+            Email address *
           </label>
           <Input
             id="email"
             type="email"
+            required
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="your@email.com"
             className="w-full"
           />
           <p className="text-xs text-zinc-600">
-            You'll receive order updates to this email.
+            We’ll use this address for questions about your order.
           </p>
         </div>
 
+        {setAddressesMutation.error && (
+          <p role="alert" className="text-red-700">
+            {setAddressesMutation.error.message}
+          </p>
+        )}
         <div className="flex">
           <Button type="submit" disabled={!isFormValid() || isSubmitting}>
-            Next
+            {isSubmitting ? "Saving address…" : "Continue to delivery"}
           </Button>
         </div>
       </form>

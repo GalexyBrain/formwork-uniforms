@@ -9,56 +9,55 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as StoreRouteImport } from './routes/store'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as ShippingRouteImport } from './routes/shipping'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as ReturnsRouteImport } from './routes/returns'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as PaymentsRouteImport } from './routes/payments'
+import { Route as OurStoryRouteImport } from './routes/our-story'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as HealthRouteImport } from './routes/health'
+import { Route as FaqRouteImport } from './routes/faq'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as CartRouteImport } from './routes/cart'
-import { Route as CountryCodeRouteImport } from './routes/$countryCode'
+import { Route as BlogRouteImport } from './routes/blog'
+import { Route as AccountRouteImport } from './routes/account'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as CountryCodeIndexRouteImport } from './routes/$countryCode/index'
+import { Route as AccountIndexRouteImport } from './routes/account/index'
 import { Route as UcpMcpRouteImport } from './routes/ucp/mcp'
+import { Route as ProductsChar123handleChar125DotmdRouteImport } from './routes/products/{$handle}[.]md'
+import { Route as ProductsHandleRouteImport } from './routes/products/$handle'
+import { Route as CollectionsHandleRouteImport } from './routes/collections/$handle'
+import { Route as CategoriesHandleRouteImport } from './routes/categories/$handle'
+import { Route as CartAddRouteImport } from './routes/cart_.add'
 import { Route as BuyItemsRouteImport } from './routes/buy/$items'
 import { Route as DotwellKnownUcpRouteImport } from './routes/[.]well-known/ucp'
-import { Route as CountryCodeTermsRouteImport } from './routes/$countryCode/terms'
-import { Route as CountryCodeStoreRouteImport } from './routes/$countryCode/store'
-import { Route as CountryCodeShippingRouteImport } from './routes/$countryCode/shipping'
-import { Route as CountryCodeSearchRouteImport } from './routes/$countryCode/search'
-import { Route as CountryCodeReturnsRouteImport } from './routes/$countryCode/returns'
-import { Route as CountryCodePrivacyRouteImport } from './routes/$countryCode/privacy'
-import { Route as CountryCodePaymentsRouteImport } from './routes/$countryCode/payments'
-import { Route as CountryCodeOurStoryRouteImport } from './routes/$countryCode/our-story'
-import { Route as CountryCodeFaqRouteImport } from './routes/$countryCode/faq'
-import { Route as CountryCodeContactRouteImport } from './routes/$countryCode/contact'
-import { Route as CountryCodeCheckoutRouteImport } from './routes/$countryCode/checkout'
-import { Route as CountryCodeCartRouteImport } from './routes/$countryCode/cart'
-import { Route as CountryCodeBlogRouteImport } from './routes/$countryCode/blog'
-import { Route as CountryCodeAccountRouteImport } from './routes/$countryCode/account'
-import { Route as CountryCodeAboutRouteImport } from './routes/$countryCode/about'
 import { Route as UcpV1IndexRouteImport } from './routes/ucp/v1/index'
-import { Route as CountryCodeAccountIndexRouteImport } from './routes/$countryCode/account/index'
-import { Route as CountryCodeProductsChar123handleChar125DotmdRouteImport } from './routes/$countryCode/products/{$handle}[.]md'
-import { Route as CountryCodeProductsHandleRouteImport } from './routes/$countryCode/products/$handle'
-import { Route as CountryCodeCollectionsHandleRouteImport } from './routes/$countryCode/collections/$handle'
-import { Route as CountryCodeCategoriesHandleRouteImport } from './routes/$countryCode/categories/$handle'
-import { Route as CountryCodeCartAddRouteImport } from './routes/$countryCode/cart_.add'
+import { Route as AccountOrdersIndexRouteImport } from './routes/account/orders/index'
+import { Route as OrderOrderIdConfirmedRouteImport } from './routes/order/$orderId/confirmed'
+import { Route as CartResumeCartIdRouteImport } from './routes/cart_.resume.$cartId'
+import { Route as AccountOrdersOrderIdRouteImport } from './routes/account/orders/$orderId'
 import { Route as UcpV1CheckoutSessionsIndexRouteImport } from './routes/ucp/v1/checkout-sessions/index'
 import { Route as UcpV1CartIndexRouteImport } from './routes/ucp/v1/cart/index'
-import { Route as CountryCodeAccountOrdersIndexRouteImport } from './routes/$countryCode/account/orders/index'
 import { Route as UcpV1CheckoutSessionsIdRouteImport } from './routes/ucp/v1/checkout-sessions/$id'
 import { Route as UcpV1CatalogSearchRouteImport } from './routes/ucp/v1/catalog/search'
 import { Route as UcpV1CatalogLookupRouteImport } from './routes/ucp/v1/catalog/lookup'
 import { Route as UcpV1CartCartIdRouteImport } from './routes/ucp/v1/cart/$cartId'
-import { Route as CountryCodeOrderOrderIdConfirmedRouteImport } from './routes/$countryCode/order/$orderId/confirmed'
-import { Route as CountryCodeCartResumeCartIdRouteImport } from './routes/$countryCode/cart_.resume.$cartId'
-import { Route as CountryCodeAccountOrdersOrderIdRouteImport } from './routes/$countryCode/account/orders/$orderId'
 import { Route as UcpV1CheckoutSessionsIdCompleteRouteImport } from './routes/ucp/v1/checkout-sessions/$id.complete'
 import { Route as UcpV1CheckoutSessionsIdCancelRouteImport } from './routes/ucp/v1/checkout-sessions/$id.cancel'
 
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StoreRoute = StoreRouteImport.update({
   id: '/store',
   path: '/store',
@@ -67,6 +66,11 @@ const StoreRoute = StoreRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShippingRoute = ShippingRouteImport.update({
+  id: '/shipping',
+  path: '/shipping',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SearchRoute = SearchRouteImport.update({
@@ -79,6 +83,26 @@ const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   path: '/robots.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReturnsRoute = ReturnsRouteImport.update({
+  id: '/returns',
+  path: '/returns',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PaymentsRoute = PaymentsRouteImport.update({
+  id: '/payments',
+  path: '/payments',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OurStoryRoute = OurStoryRouteImport.update({
+  id: '/our-story',
+  path: '/our-story',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
   id: '/llms.txt',
   path: '/llms.txt',
@@ -87,6 +111,16 @@ const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
 const HealthRoute = HealthRouteImport.update({
   id: '/health',
   path: '/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CheckoutRoute = CheckoutRouteImport.update({
@@ -99,9 +133,19 @@ const CartRoute = CartRouteImport.update({
   path: '/cart',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CountryCodeRoute = CountryCodeRouteImport.update({
-  id: '/$countryCode',
-  path: '/$countryCode',
+const BlogRoute = BlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SplatRoute = SplatRouteImport.update({
@@ -114,14 +158,40 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CountryCodeIndexRoute = CountryCodeIndexRouteImport.update({
+const AccountIndexRoute = AccountIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => CountryCodeRoute,
+  getParentRoute: () => AccountRoute,
 } as any)
 const UcpMcpRoute = UcpMcpRouteImport.update({
   id: '/ucp/mcp',
   path: '/ucp/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductsChar123handleChar125DotmdRoute =
+  ProductsChar123handleChar125DotmdRouteImport.update({
+    id: '/products/{$handle}.md',
+    path: '/products/{$handle}.md',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ProductsHandleRoute = ProductsHandleRouteImport.update({
+  id: '/products/$handle',
+  path: '/products/$handle',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CollectionsHandleRoute = CollectionsHandleRouteImport.update({
+  id: '/collections/$handle',
+  path: '/collections/$handle',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CategoriesHandleRoute = CategoriesHandleRouteImport.update({
+  id: '/categories/$handle',
+  path: '/categories/$handle',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CartAddRoute = CartAddRouteImport.update({
+  id: '/cart_/add',
+  path: '/cart/add',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BuyItemsRoute = BuyItemsRouteImport.update({
@@ -134,119 +204,30 @@ const DotwellKnownUcpRoute = DotwellKnownUcpRouteImport.update({
   path: '/.well-known/ucp',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CountryCodeTermsRoute = CountryCodeTermsRouteImport.update({
-  id: '/terms',
-  path: '/terms',
-  getParentRoute: () => CountryCodeRoute,
-} as any)
-const CountryCodeStoreRoute = CountryCodeStoreRouteImport.update({
-  id: '/store',
-  path: '/store',
-  getParentRoute: () => CountryCodeRoute,
-} as any)
-const CountryCodeShippingRoute = CountryCodeShippingRouteImport.update({
-  id: '/shipping',
-  path: '/shipping',
-  getParentRoute: () => CountryCodeRoute,
-} as any)
-const CountryCodeSearchRoute = CountryCodeSearchRouteImport.update({
-  id: '/search',
-  path: '/search',
-  getParentRoute: () => CountryCodeRoute,
-} as any)
-const CountryCodeReturnsRoute = CountryCodeReturnsRouteImport.update({
-  id: '/returns',
-  path: '/returns',
-  getParentRoute: () => CountryCodeRoute,
-} as any)
-const CountryCodePrivacyRoute = CountryCodePrivacyRouteImport.update({
-  id: '/privacy',
-  path: '/privacy',
-  getParentRoute: () => CountryCodeRoute,
-} as any)
-const CountryCodePaymentsRoute = CountryCodePaymentsRouteImport.update({
-  id: '/payments',
-  path: '/payments',
-  getParentRoute: () => CountryCodeRoute,
-} as any)
-const CountryCodeOurStoryRoute = CountryCodeOurStoryRouteImport.update({
-  id: '/our-story',
-  path: '/our-story',
-  getParentRoute: () => CountryCodeRoute,
-} as any)
-const CountryCodeFaqRoute = CountryCodeFaqRouteImport.update({
-  id: '/faq',
-  path: '/faq',
-  getParentRoute: () => CountryCodeRoute,
-} as any)
-const CountryCodeContactRoute = CountryCodeContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
-  getParentRoute: () => CountryCodeRoute,
-} as any)
-const CountryCodeCheckoutRoute = CountryCodeCheckoutRouteImport.update({
-  id: '/checkout',
-  path: '/checkout',
-  getParentRoute: () => CountryCodeRoute,
-} as any)
-const CountryCodeCartRoute = CountryCodeCartRouteImport.update({
-  id: '/cart',
-  path: '/cart',
-  getParentRoute: () => CountryCodeRoute,
-} as any)
-const CountryCodeBlogRoute = CountryCodeBlogRouteImport.update({
-  id: '/blog',
-  path: '/blog',
-  getParentRoute: () => CountryCodeRoute,
-} as any)
-const CountryCodeAccountRoute = CountryCodeAccountRouteImport.update({
-  id: '/account',
-  path: '/account',
-  getParentRoute: () => CountryCodeRoute,
-} as any)
-const CountryCodeAboutRoute = CountryCodeAboutRouteImport.update({
-  id: '/about',
-  path: '/about',
-  getParentRoute: () => CountryCodeRoute,
-} as any)
 const UcpV1IndexRoute = UcpV1IndexRouteImport.update({
   id: '/ucp/v1/',
   path: '/ucp/v1/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CountryCodeAccountIndexRoute = CountryCodeAccountIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => CountryCodeAccountRoute,
+const AccountOrdersIndexRoute = AccountOrdersIndexRouteImport.update({
+  id: '/orders/',
+  path: '/orders/',
+  getParentRoute: () => AccountRoute,
 } as any)
-const CountryCodeProductsChar123handleChar125DotmdRoute =
-  CountryCodeProductsChar123handleChar125DotmdRouteImport.update({
-    id: '/products/{$handle}.md',
-    path: '/products/{$handle}.md',
-    getParentRoute: () => CountryCodeRoute,
-  } as any)
-const CountryCodeProductsHandleRoute =
-  CountryCodeProductsHandleRouteImport.update({
-    id: '/products/$handle',
-    path: '/products/$handle',
-    getParentRoute: () => CountryCodeRoute,
-  } as any)
-const CountryCodeCollectionsHandleRoute =
-  CountryCodeCollectionsHandleRouteImport.update({
-    id: '/collections/$handle',
-    path: '/collections/$handle',
-    getParentRoute: () => CountryCodeRoute,
-  } as any)
-const CountryCodeCategoriesHandleRoute =
-  CountryCodeCategoriesHandleRouteImport.update({
-    id: '/categories/$handle',
-    path: '/categories/$handle',
-    getParentRoute: () => CountryCodeRoute,
-  } as any)
-const CountryCodeCartAddRoute = CountryCodeCartAddRouteImport.update({
-  id: '/cart_/add',
-  path: '/cart/add',
-  getParentRoute: () => CountryCodeRoute,
+const OrderOrderIdConfirmedRoute = OrderOrderIdConfirmedRouteImport.update({
+  id: '/order/$orderId/confirmed',
+  path: '/order/$orderId/confirmed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CartResumeCartIdRoute = CartResumeCartIdRouteImport.update({
+  id: '/cart_/resume/$cartId',
+  path: '/cart/resume/$cartId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountOrdersOrderIdRoute = AccountOrdersOrderIdRouteImport.update({
+  id: '/orders/$orderId',
+  path: '/orders/$orderId',
+  getParentRoute: () => AccountRoute,
 } as any)
 const UcpV1CheckoutSessionsIndexRoute =
   UcpV1CheckoutSessionsIndexRouteImport.update({
@@ -259,12 +240,6 @@ const UcpV1CartIndexRoute = UcpV1CartIndexRouteImport.update({
   path: '/ucp/v1/cart/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CountryCodeAccountOrdersIndexRoute =
-  CountryCodeAccountOrdersIndexRouteImport.update({
-    id: '/orders/',
-    path: '/orders/',
-    getParentRoute: () => CountryCodeAccountRoute,
-  } as any)
 const UcpV1CheckoutSessionsIdRoute = UcpV1CheckoutSessionsIdRouteImport.update({
   id: '/ucp/v1/checkout-sessions/$id',
   path: '/ucp/v1/checkout-sessions/$id',
@@ -285,24 +260,6 @@ const UcpV1CartCartIdRoute = UcpV1CartCartIdRouteImport.update({
   path: '/ucp/v1/cart/$cartId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CountryCodeOrderOrderIdConfirmedRoute =
-  CountryCodeOrderOrderIdConfirmedRouteImport.update({
-    id: '/order/$orderId/confirmed',
-    path: '/order/$orderId/confirmed',
-    getParentRoute: () => CountryCodeRoute,
-  } as any)
-const CountryCodeCartResumeCartIdRoute =
-  CountryCodeCartResumeCartIdRouteImport.update({
-    id: '/cart_/resume/$cartId',
-    path: '/cart/resume/$cartId',
-    getParentRoute: () => CountryCodeRoute,
-  } as any)
-const CountryCodeAccountOrdersOrderIdRoute =
-  CountryCodeAccountOrdersOrderIdRouteImport.update({
-    id: '/orders/$orderId',
-    path: '/orders/$orderId',
-    getParentRoute: () => CountryCodeAccountRoute,
-  } as any)
 const UcpV1CheckoutSessionsIdCompleteRoute =
   UcpV1CheckoutSessionsIdCompleteRouteImport.update({
     id: '/complete',
@@ -319,49 +276,43 @@ const UcpV1CheckoutSessionsIdCancelRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
-  '/$countryCode': typeof CountryCodeRouteWithChildren
+  '/about': typeof AboutRoute
+  '/account': typeof AccountRouteWithChildren
+  '/blog': typeof BlogRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/contact': typeof ContactRoute
+  '/faq': typeof FaqRoute
   '/health': typeof HealthRoute
   '/llms.txt': typeof LlmsDottxtRoute
+  '/our-story': typeof OurStoryRoute
+  '/payments': typeof PaymentsRoute
+  '/privacy': typeof PrivacyRoute
+  '/returns': typeof ReturnsRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/search': typeof SearchRoute
+  '/shipping': typeof ShippingRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/store': typeof StoreRoute
-  '/$countryCode/about': typeof CountryCodeAboutRoute
-  '/$countryCode/account': typeof CountryCodeAccountRouteWithChildren
-  '/$countryCode/blog': typeof CountryCodeBlogRoute
-  '/$countryCode/cart': typeof CountryCodeCartRoute
-  '/$countryCode/checkout': typeof CountryCodeCheckoutRoute
-  '/$countryCode/contact': typeof CountryCodeContactRoute
-  '/$countryCode/faq': typeof CountryCodeFaqRoute
-  '/$countryCode/our-story': typeof CountryCodeOurStoryRoute
-  '/$countryCode/payments': typeof CountryCodePaymentsRoute
-  '/$countryCode/privacy': typeof CountryCodePrivacyRoute
-  '/$countryCode/returns': typeof CountryCodeReturnsRoute
-  '/$countryCode/search': typeof CountryCodeSearchRoute
-  '/$countryCode/shipping': typeof CountryCodeShippingRoute
-  '/$countryCode/store': typeof CountryCodeStoreRoute
-  '/$countryCode/terms': typeof CountryCodeTermsRoute
+  '/terms': typeof TermsRoute
   '/.well-known/ucp': typeof DotwellKnownUcpRoute
   '/buy/$items': typeof BuyItemsRoute
+  '/cart/add': typeof CartAddRoute
+  '/categories/$handle': typeof CategoriesHandleRoute
+  '/collections/$handle': typeof CollectionsHandleRoute
+  '/products/$handle': typeof ProductsHandleRoute
+  '/products/{$handle}.md': typeof ProductsChar123handleChar125DotmdRoute
   '/ucp/mcp': typeof UcpMcpRoute
-  '/$countryCode/': typeof CountryCodeIndexRoute
-  '/$countryCode/cart/add': typeof CountryCodeCartAddRoute
-  '/$countryCode/categories/$handle': typeof CountryCodeCategoriesHandleRoute
-  '/$countryCode/collections/$handle': typeof CountryCodeCollectionsHandleRoute
-  '/$countryCode/products/$handle': typeof CountryCodeProductsHandleRoute
-  '/$countryCode/products/{$handle}.md': typeof CountryCodeProductsChar123handleChar125DotmdRoute
-  '/$countryCode/account/': typeof CountryCodeAccountIndexRoute
+  '/account/': typeof AccountIndexRoute
+  '/account/orders/$orderId': typeof AccountOrdersOrderIdRoute
+  '/cart/resume/$cartId': typeof CartResumeCartIdRoute
+  '/order/$orderId/confirmed': typeof OrderOrderIdConfirmedRoute
+  '/account/orders/': typeof AccountOrdersIndexRoute
   '/ucp/v1/': typeof UcpV1IndexRoute
-  '/$countryCode/account/orders/$orderId': typeof CountryCodeAccountOrdersOrderIdRoute
-  '/$countryCode/cart/resume/$cartId': typeof CountryCodeCartResumeCartIdRoute
-  '/$countryCode/order/$orderId/confirmed': typeof CountryCodeOrderOrderIdConfirmedRoute
   '/ucp/v1/cart/$cartId': typeof UcpV1CartCartIdRoute
   '/ucp/v1/catalog/lookup': typeof UcpV1CatalogLookupRoute
   '/ucp/v1/catalog/search': typeof UcpV1CatalogSearchRoute
   '/ucp/v1/checkout-sessions/$id': typeof UcpV1CheckoutSessionsIdRouteWithChildren
-  '/$countryCode/account/orders/': typeof CountryCodeAccountOrdersIndexRoute
   '/ucp/v1/cart/': typeof UcpV1CartIndexRoute
   '/ucp/v1/checkout-sessions/': typeof UcpV1CheckoutSessionsIndexRoute
   '/ucp/v1/checkout-sessions/$id/cancel': typeof UcpV1CheckoutSessionsIdCancelRoute
@@ -370,47 +321,42 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/about': typeof AboutRoute
+  '/blog': typeof BlogRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/contact': typeof ContactRoute
+  '/faq': typeof FaqRoute
   '/health': typeof HealthRoute
   '/llms.txt': typeof LlmsDottxtRoute
+  '/our-story': typeof OurStoryRoute
+  '/payments': typeof PaymentsRoute
+  '/privacy': typeof PrivacyRoute
+  '/returns': typeof ReturnsRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/search': typeof SearchRoute
+  '/shipping': typeof ShippingRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/store': typeof StoreRoute
-  '/$countryCode/about': typeof CountryCodeAboutRoute
-  '/$countryCode/blog': typeof CountryCodeBlogRoute
-  '/$countryCode/cart': typeof CountryCodeCartRoute
-  '/$countryCode/checkout': typeof CountryCodeCheckoutRoute
-  '/$countryCode/contact': typeof CountryCodeContactRoute
-  '/$countryCode/faq': typeof CountryCodeFaqRoute
-  '/$countryCode/our-story': typeof CountryCodeOurStoryRoute
-  '/$countryCode/payments': typeof CountryCodePaymentsRoute
-  '/$countryCode/privacy': typeof CountryCodePrivacyRoute
-  '/$countryCode/returns': typeof CountryCodeReturnsRoute
-  '/$countryCode/search': typeof CountryCodeSearchRoute
-  '/$countryCode/shipping': typeof CountryCodeShippingRoute
-  '/$countryCode/store': typeof CountryCodeStoreRoute
-  '/$countryCode/terms': typeof CountryCodeTermsRoute
+  '/terms': typeof TermsRoute
   '/.well-known/ucp': typeof DotwellKnownUcpRoute
   '/buy/$items': typeof BuyItemsRoute
+  '/cart/add': typeof CartAddRoute
+  '/categories/$handle': typeof CategoriesHandleRoute
+  '/collections/$handle': typeof CollectionsHandleRoute
+  '/products/$handle': typeof ProductsHandleRoute
+  '/products/{$handle}.md': typeof ProductsChar123handleChar125DotmdRoute
   '/ucp/mcp': typeof UcpMcpRoute
-  '/$countryCode': typeof CountryCodeIndexRoute
-  '/$countryCode/cart/add': typeof CountryCodeCartAddRoute
-  '/$countryCode/categories/$handle': typeof CountryCodeCategoriesHandleRoute
-  '/$countryCode/collections/$handle': typeof CountryCodeCollectionsHandleRoute
-  '/$countryCode/products/$handle': typeof CountryCodeProductsHandleRoute
-  '/$countryCode/products/{$handle}.md': typeof CountryCodeProductsChar123handleChar125DotmdRoute
-  '/$countryCode/account': typeof CountryCodeAccountIndexRoute
+  '/account': typeof AccountIndexRoute
+  '/account/orders/$orderId': typeof AccountOrdersOrderIdRoute
+  '/cart/resume/$cartId': typeof CartResumeCartIdRoute
+  '/order/$orderId/confirmed': typeof OrderOrderIdConfirmedRoute
+  '/account/orders': typeof AccountOrdersIndexRoute
   '/ucp/v1': typeof UcpV1IndexRoute
-  '/$countryCode/account/orders/$orderId': typeof CountryCodeAccountOrdersOrderIdRoute
-  '/$countryCode/cart/resume/$cartId': typeof CountryCodeCartResumeCartIdRoute
-  '/$countryCode/order/$orderId/confirmed': typeof CountryCodeOrderOrderIdConfirmedRoute
   '/ucp/v1/cart/$cartId': typeof UcpV1CartCartIdRoute
   '/ucp/v1/catalog/lookup': typeof UcpV1CatalogLookupRoute
   '/ucp/v1/catalog/search': typeof UcpV1CatalogSearchRoute
   '/ucp/v1/checkout-sessions/$id': typeof UcpV1CheckoutSessionsIdRouteWithChildren
-  '/$countryCode/account/orders': typeof CountryCodeAccountOrdersIndexRoute
   '/ucp/v1/cart': typeof UcpV1CartIndexRoute
   '/ucp/v1/checkout-sessions': typeof UcpV1CheckoutSessionsIndexRoute
   '/ucp/v1/checkout-sessions/$id/cancel': typeof UcpV1CheckoutSessionsIdCancelRoute
@@ -420,49 +366,43 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
-  '/$countryCode': typeof CountryCodeRouteWithChildren
+  '/about': typeof AboutRoute
+  '/account': typeof AccountRouteWithChildren
+  '/blog': typeof BlogRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/contact': typeof ContactRoute
+  '/faq': typeof FaqRoute
   '/health': typeof HealthRoute
   '/llms.txt': typeof LlmsDottxtRoute
+  '/our-story': typeof OurStoryRoute
+  '/payments': typeof PaymentsRoute
+  '/privacy': typeof PrivacyRoute
+  '/returns': typeof ReturnsRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/search': typeof SearchRoute
+  '/shipping': typeof ShippingRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/store': typeof StoreRoute
-  '/$countryCode/about': typeof CountryCodeAboutRoute
-  '/$countryCode/account': typeof CountryCodeAccountRouteWithChildren
-  '/$countryCode/blog': typeof CountryCodeBlogRoute
-  '/$countryCode/cart': typeof CountryCodeCartRoute
-  '/$countryCode/checkout': typeof CountryCodeCheckoutRoute
-  '/$countryCode/contact': typeof CountryCodeContactRoute
-  '/$countryCode/faq': typeof CountryCodeFaqRoute
-  '/$countryCode/our-story': typeof CountryCodeOurStoryRoute
-  '/$countryCode/payments': typeof CountryCodePaymentsRoute
-  '/$countryCode/privacy': typeof CountryCodePrivacyRoute
-  '/$countryCode/returns': typeof CountryCodeReturnsRoute
-  '/$countryCode/search': typeof CountryCodeSearchRoute
-  '/$countryCode/shipping': typeof CountryCodeShippingRoute
-  '/$countryCode/store': typeof CountryCodeStoreRoute
-  '/$countryCode/terms': typeof CountryCodeTermsRoute
+  '/terms': typeof TermsRoute
   '/.well-known/ucp': typeof DotwellKnownUcpRoute
   '/buy/$items': typeof BuyItemsRoute
+  '/cart_/add': typeof CartAddRoute
+  '/categories/$handle': typeof CategoriesHandleRoute
+  '/collections/$handle': typeof CollectionsHandleRoute
+  '/products/$handle': typeof ProductsHandleRoute
+  '/products/{$handle}.md': typeof ProductsChar123handleChar125DotmdRoute
   '/ucp/mcp': typeof UcpMcpRoute
-  '/$countryCode/': typeof CountryCodeIndexRoute
-  '/$countryCode/cart_/add': typeof CountryCodeCartAddRoute
-  '/$countryCode/categories/$handle': typeof CountryCodeCategoriesHandleRoute
-  '/$countryCode/collections/$handle': typeof CountryCodeCollectionsHandleRoute
-  '/$countryCode/products/$handle': typeof CountryCodeProductsHandleRoute
-  '/$countryCode/products/{$handle}.md': typeof CountryCodeProductsChar123handleChar125DotmdRoute
-  '/$countryCode/account/': typeof CountryCodeAccountIndexRoute
+  '/account/': typeof AccountIndexRoute
+  '/account/orders/$orderId': typeof AccountOrdersOrderIdRoute
+  '/cart_/resume/$cartId': typeof CartResumeCartIdRoute
+  '/order/$orderId/confirmed': typeof OrderOrderIdConfirmedRoute
+  '/account/orders/': typeof AccountOrdersIndexRoute
   '/ucp/v1/': typeof UcpV1IndexRoute
-  '/$countryCode/account/orders/$orderId': typeof CountryCodeAccountOrdersOrderIdRoute
-  '/$countryCode/cart_/resume/$cartId': typeof CountryCodeCartResumeCartIdRoute
-  '/$countryCode/order/$orderId/confirmed': typeof CountryCodeOrderOrderIdConfirmedRoute
   '/ucp/v1/cart/$cartId': typeof UcpV1CartCartIdRoute
   '/ucp/v1/catalog/lookup': typeof UcpV1CatalogLookupRoute
   '/ucp/v1/catalog/search': typeof UcpV1CatalogSearchRoute
   '/ucp/v1/checkout-sessions/$id': typeof UcpV1CheckoutSessionsIdRouteWithChildren
-  '/$countryCode/account/orders/': typeof CountryCodeAccountOrdersIndexRoute
   '/ucp/v1/cart/': typeof UcpV1CartIndexRoute
   '/ucp/v1/checkout-sessions/': typeof UcpV1CheckoutSessionsIndexRoute
   '/ucp/v1/checkout-sessions/$id/cancel': typeof UcpV1CheckoutSessionsIdCancelRoute
@@ -473,49 +413,43 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/$'
-    | '/$countryCode'
+    | '/about'
+    | '/account'
+    | '/blog'
     | '/cart'
     | '/checkout'
+    | '/contact'
+    | '/faq'
     | '/health'
     | '/llms.txt'
+    | '/our-story'
+    | '/payments'
+    | '/privacy'
+    | '/returns'
     | '/robots.txt'
     | '/search'
+    | '/shipping'
     | '/sitemap.xml'
     | '/store'
-    | '/$countryCode/about'
-    | '/$countryCode/account'
-    | '/$countryCode/blog'
-    | '/$countryCode/cart'
-    | '/$countryCode/checkout'
-    | '/$countryCode/contact'
-    | '/$countryCode/faq'
-    | '/$countryCode/our-story'
-    | '/$countryCode/payments'
-    | '/$countryCode/privacy'
-    | '/$countryCode/returns'
-    | '/$countryCode/search'
-    | '/$countryCode/shipping'
-    | '/$countryCode/store'
-    | '/$countryCode/terms'
+    | '/terms'
     | '/.well-known/ucp'
     | '/buy/$items'
+    | '/cart/add'
+    | '/categories/$handle'
+    | '/collections/$handle'
+    | '/products/$handle'
+    | '/products/{$handle}.md'
     | '/ucp/mcp'
-    | '/$countryCode/'
-    | '/$countryCode/cart/add'
-    | '/$countryCode/categories/$handle'
-    | '/$countryCode/collections/$handle'
-    | '/$countryCode/products/$handle'
-    | '/$countryCode/products/{$handle}.md'
-    | '/$countryCode/account/'
+    | '/account/'
+    | '/account/orders/$orderId'
+    | '/cart/resume/$cartId'
+    | '/order/$orderId/confirmed'
+    | '/account/orders/'
     | '/ucp/v1/'
-    | '/$countryCode/account/orders/$orderId'
-    | '/$countryCode/cart/resume/$cartId'
-    | '/$countryCode/order/$orderId/confirmed'
     | '/ucp/v1/cart/$cartId'
     | '/ucp/v1/catalog/lookup'
     | '/ucp/v1/catalog/search'
     | '/ucp/v1/checkout-sessions/$id'
-    | '/$countryCode/account/orders/'
     | '/ucp/v1/cart/'
     | '/ucp/v1/checkout-sessions/'
     | '/ucp/v1/checkout-sessions/$id/cancel'
@@ -524,47 +458,42 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/$'
+    | '/about'
+    | '/blog'
     | '/cart'
     | '/checkout'
+    | '/contact'
+    | '/faq'
     | '/health'
     | '/llms.txt'
+    | '/our-story'
+    | '/payments'
+    | '/privacy'
+    | '/returns'
     | '/robots.txt'
     | '/search'
+    | '/shipping'
     | '/sitemap.xml'
     | '/store'
-    | '/$countryCode/about'
-    | '/$countryCode/blog'
-    | '/$countryCode/cart'
-    | '/$countryCode/checkout'
-    | '/$countryCode/contact'
-    | '/$countryCode/faq'
-    | '/$countryCode/our-story'
-    | '/$countryCode/payments'
-    | '/$countryCode/privacy'
-    | '/$countryCode/returns'
-    | '/$countryCode/search'
-    | '/$countryCode/shipping'
-    | '/$countryCode/store'
-    | '/$countryCode/terms'
+    | '/terms'
     | '/.well-known/ucp'
     | '/buy/$items'
+    | '/cart/add'
+    | '/categories/$handle'
+    | '/collections/$handle'
+    | '/products/$handle'
+    | '/products/{$handle}.md'
     | '/ucp/mcp'
-    | '/$countryCode'
-    | '/$countryCode/cart/add'
-    | '/$countryCode/categories/$handle'
-    | '/$countryCode/collections/$handle'
-    | '/$countryCode/products/$handle'
-    | '/$countryCode/products/{$handle}.md'
-    | '/$countryCode/account'
+    | '/account'
+    | '/account/orders/$orderId'
+    | '/cart/resume/$cartId'
+    | '/order/$orderId/confirmed'
+    | '/account/orders'
     | '/ucp/v1'
-    | '/$countryCode/account/orders/$orderId'
-    | '/$countryCode/cart/resume/$cartId'
-    | '/$countryCode/order/$orderId/confirmed'
     | '/ucp/v1/cart/$cartId'
     | '/ucp/v1/catalog/lookup'
     | '/ucp/v1/catalog/search'
     | '/ucp/v1/checkout-sessions/$id'
-    | '/$countryCode/account/orders'
     | '/ucp/v1/cart'
     | '/ucp/v1/checkout-sessions'
     | '/ucp/v1/checkout-sessions/$id/cancel'
@@ -573,49 +502,43 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/$'
-    | '/$countryCode'
+    | '/about'
+    | '/account'
+    | '/blog'
     | '/cart'
     | '/checkout'
+    | '/contact'
+    | '/faq'
     | '/health'
     | '/llms.txt'
+    | '/our-story'
+    | '/payments'
+    | '/privacy'
+    | '/returns'
     | '/robots.txt'
     | '/search'
+    | '/shipping'
     | '/sitemap.xml'
     | '/store'
-    | '/$countryCode/about'
-    | '/$countryCode/account'
-    | '/$countryCode/blog'
-    | '/$countryCode/cart'
-    | '/$countryCode/checkout'
-    | '/$countryCode/contact'
-    | '/$countryCode/faq'
-    | '/$countryCode/our-story'
-    | '/$countryCode/payments'
-    | '/$countryCode/privacy'
-    | '/$countryCode/returns'
-    | '/$countryCode/search'
-    | '/$countryCode/shipping'
-    | '/$countryCode/store'
-    | '/$countryCode/terms'
+    | '/terms'
     | '/.well-known/ucp'
     | '/buy/$items'
+    | '/cart_/add'
+    | '/categories/$handle'
+    | '/collections/$handle'
+    | '/products/$handle'
+    | '/products/{$handle}.md'
     | '/ucp/mcp'
-    | '/$countryCode/'
-    | '/$countryCode/cart_/add'
-    | '/$countryCode/categories/$handle'
-    | '/$countryCode/collections/$handle'
-    | '/$countryCode/products/$handle'
-    | '/$countryCode/products/{$handle}.md'
-    | '/$countryCode/account/'
+    | '/account/'
+    | '/account/orders/$orderId'
+    | '/cart_/resume/$cartId'
+    | '/order/$orderId/confirmed'
+    | '/account/orders/'
     | '/ucp/v1/'
-    | '/$countryCode/account/orders/$orderId'
-    | '/$countryCode/cart_/resume/$cartId'
-    | '/$countryCode/order/$orderId/confirmed'
     | '/ucp/v1/cart/$cartId'
     | '/ucp/v1/catalog/lookup'
     | '/ucp/v1/catalog/search'
     | '/ucp/v1/checkout-sessions/$id'
-    | '/$countryCode/account/orders/'
     | '/ucp/v1/cart/'
     | '/ucp/v1/checkout-sessions/'
     | '/ucp/v1/checkout-sessions/$id/cancel'
@@ -625,18 +548,35 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SplatRoute: typeof SplatRoute
-  CountryCodeRoute: typeof CountryCodeRouteWithChildren
+  AboutRoute: typeof AboutRoute
+  AccountRoute: typeof AccountRouteWithChildren
+  BlogRoute: typeof BlogRoute
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
+  ContactRoute: typeof ContactRoute
+  FaqRoute: typeof FaqRoute
   HealthRoute: typeof HealthRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
+  OurStoryRoute: typeof OurStoryRoute
+  PaymentsRoute: typeof PaymentsRoute
+  PrivacyRoute: typeof PrivacyRoute
+  ReturnsRoute: typeof ReturnsRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SearchRoute: typeof SearchRoute
+  ShippingRoute: typeof ShippingRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StoreRoute: typeof StoreRoute
+  TermsRoute: typeof TermsRoute
   DotwellKnownUcpRoute: typeof DotwellKnownUcpRoute
   BuyItemsRoute: typeof BuyItemsRoute
+  CartAddRoute: typeof CartAddRoute
+  CategoriesHandleRoute: typeof CategoriesHandleRoute
+  CollectionsHandleRoute: typeof CollectionsHandleRoute
+  ProductsHandleRoute: typeof ProductsHandleRoute
+  ProductsChar123handleChar125DotmdRoute: typeof ProductsChar123handleChar125DotmdRoute
   UcpMcpRoute: typeof UcpMcpRoute
+  CartResumeCartIdRoute: typeof CartResumeCartIdRoute
+  OrderOrderIdConfirmedRoute: typeof OrderOrderIdConfirmedRoute
   UcpV1IndexRoute: typeof UcpV1IndexRoute
   UcpV1CartCartIdRoute: typeof UcpV1CartCartIdRoute
   UcpV1CatalogLookupRoute: typeof UcpV1CatalogLookupRoute
@@ -648,6 +588,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/store': {
       id: '/store'
       path: '/store'
@@ -660,6 +607,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shipping': {
+      id: '/shipping'
+      path: '/shipping'
+      fullPath: '/shipping'
+      preLoaderRoute: typeof ShippingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/search': {
@@ -676,6 +630,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RobotsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/returns': {
+      id: '/returns'
+      path: '/returns'
+      fullPath: '/returns'
+      preLoaderRoute: typeof ReturnsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/payments': {
+      id: '/payments'
+      path: '/payments'
+      fullPath: '/payments'
+      preLoaderRoute: typeof PaymentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/our-story': {
+      id: '/our-story'
+      path: '/our-story'
+      fullPath: '/our-story'
+      preLoaderRoute: typeof OurStoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/llms.txt': {
       id: '/llms.txt'
       path: '/llms.txt'
@@ -688,6 +670,20 @@ declare module '@tanstack/react-router' {
       path: '/health'
       fullPath: '/health'
       preLoaderRoute: typeof HealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/checkout': {
@@ -704,11 +700,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CartRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/$countryCode': {
-      id: '/$countryCode'
-      path: '/$countryCode'
-      fullPath: '/$countryCode'
-      preLoaderRoute: typeof CountryCodeRouteImport
+    '/blog': {
+      id: '/blog'
+      path: '/blog'
+      fullPath: '/blog'
+      preLoaderRoute: typeof BlogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$': {
@@ -725,18 +735,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/$countryCode/': {
-      id: '/$countryCode/'
+    '/account/': {
+      id: '/account/'
       path: '/'
-      fullPath: '/$countryCode/'
-      preLoaderRoute: typeof CountryCodeIndexRouteImport
-      parentRoute: typeof CountryCodeRoute
+      fullPath: '/account/'
+      preLoaderRoute: typeof AccountIndexRouteImport
+      parentRoute: typeof AccountRoute
     }
     '/ucp/mcp': {
       id: '/ucp/mcp'
       path: '/ucp/mcp'
       fullPath: '/ucp/mcp'
       preLoaderRoute: typeof UcpMcpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/products/{$handle}.md': {
+      id: '/products/{$handle}.md'
+      path: '/products/{$handle}.md'
+      fullPath: '/products/{$handle}.md'
+      preLoaderRoute: typeof ProductsChar123handleChar125DotmdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/products/$handle': {
+      id: '/products/$handle'
+      path: '/products/$handle'
+      fullPath: '/products/$handle'
+      preLoaderRoute: typeof ProductsHandleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/collections/$handle': {
+      id: '/collections/$handle'
+      path: '/collections/$handle'
+      fullPath: '/collections/$handle'
+      preLoaderRoute: typeof CollectionsHandleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/categories/$handle': {
+      id: '/categories/$handle'
+      path: '/categories/$handle'
+      fullPath: '/categories/$handle'
+      preLoaderRoute: typeof CategoriesHandleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cart_/add': {
+      id: '/cart_/add'
+      path: '/cart/add'
+      fullPath: '/cart/add'
+      preLoaderRoute: typeof CartAddRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/buy/$items': {
@@ -753,111 +798,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DotwellKnownUcpRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/$countryCode/terms': {
-      id: '/$countryCode/terms'
-      path: '/terms'
-      fullPath: '/$countryCode/terms'
-      preLoaderRoute: typeof CountryCodeTermsRouteImport
-      parentRoute: typeof CountryCodeRoute
-    }
-    '/$countryCode/store': {
-      id: '/$countryCode/store'
-      path: '/store'
-      fullPath: '/$countryCode/store'
-      preLoaderRoute: typeof CountryCodeStoreRouteImport
-      parentRoute: typeof CountryCodeRoute
-    }
-    '/$countryCode/shipping': {
-      id: '/$countryCode/shipping'
-      path: '/shipping'
-      fullPath: '/$countryCode/shipping'
-      preLoaderRoute: typeof CountryCodeShippingRouteImport
-      parentRoute: typeof CountryCodeRoute
-    }
-    '/$countryCode/search': {
-      id: '/$countryCode/search'
-      path: '/search'
-      fullPath: '/$countryCode/search'
-      preLoaderRoute: typeof CountryCodeSearchRouteImport
-      parentRoute: typeof CountryCodeRoute
-    }
-    '/$countryCode/returns': {
-      id: '/$countryCode/returns'
-      path: '/returns'
-      fullPath: '/$countryCode/returns'
-      preLoaderRoute: typeof CountryCodeReturnsRouteImport
-      parentRoute: typeof CountryCodeRoute
-    }
-    '/$countryCode/privacy': {
-      id: '/$countryCode/privacy'
-      path: '/privacy'
-      fullPath: '/$countryCode/privacy'
-      preLoaderRoute: typeof CountryCodePrivacyRouteImport
-      parentRoute: typeof CountryCodeRoute
-    }
-    '/$countryCode/payments': {
-      id: '/$countryCode/payments'
-      path: '/payments'
-      fullPath: '/$countryCode/payments'
-      preLoaderRoute: typeof CountryCodePaymentsRouteImport
-      parentRoute: typeof CountryCodeRoute
-    }
-    '/$countryCode/our-story': {
-      id: '/$countryCode/our-story'
-      path: '/our-story'
-      fullPath: '/$countryCode/our-story'
-      preLoaderRoute: typeof CountryCodeOurStoryRouteImport
-      parentRoute: typeof CountryCodeRoute
-    }
-    '/$countryCode/faq': {
-      id: '/$countryCode/faq'
-      path: '/faq'
-      fullPath: '/$countryCode/faq'
-      preLoaderRoute: typeof CountryCodeFaqRouteImport
-      parentRoute: typeof CountryCodeRoute
-    }
-    '/$countryCode/contact': {
-      id: '/$countryCode/contact'
-      path: '/contact'
-      fullPath: '/$countryCode/contact'
-      preLoaderRoute: typeof CountryCodeContactRouteImport
-      parentRoute: typeof CountryCodeRoute
-    }
-    '/$countryCode/checkout': {
-      id: '/$countryCode/checkout'
-      path: '/checkout'
-      fullPath: '/$countryCode/checkout'
-      preLoaderRoute: typeof CountryCodeCheckoutRouteImport
-      parentRoute: typeof CountryCodeRoute
-    }
-    '/$countryCode/cart': {
-      id: '/$countryCode/cart'
-      path: '/cart'
-      fullPath: '/$countryCode/cart'
-      preLoaderRoute: typeof CountryCodeCartRouteImport
-      parentRoute: typeof CountryCodeRoute
-    }
-    '/$countryCode/blog': {
-      id: '/$countryCode/blog'
-      path: '/blog'
-      fullPath: '/$countryCode/blog'
-      preLoaderRoute: typeof CountryCodeBlogRouteImport
-      parentRoute: typeof CountryCodeRoute
-    }
-    '/$countryCode/account': {
-      id: '/$countryCode/account'
-      path: '/account'
-      fullPath: '/$countryCode/account'
-      preLoaderRoute: typeof CountryCodeAccountRouteImport
-      parentRoute: typeof CountryCodeRoute
-    }
-    '/$countryCode/about': {
-      id: '/$countryCode/about'
-      path: '/about'
-      fullPath: '/$countryCode/about'
-      preLoaderRoute: typeof CountryCodeAboutRouteImport
-      parentRoute: typeof CountryCodeRoute
-    }
     '/ucp/v1/': {
       id: '/ucp/v1/'
       path: '/ucp/v1'
@@ -865,47 +805,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UcpV1IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/$countryCode/account/': {
-      id: '/$countryCode/account/'
-      path: '/'
-      fullPath: '/$countryCode/account/'
-      preLoaderRoute: typeof CountryCodeAccountIndexRouteImport
-      parentRoute: typeof CountryCodeAccountRoute
+    '/account/orders/': {
+      id: '/account/orders/'
+      path: '/orders'
+      fullPath: '/account/orders/'
+      preLoaderRoute: typeof AccountOrdersIndexRouteImport
+      parentRoute: typeof AccountRoute
     }
-    '/$countryCode/products/{$handle}.md': {
-      id: '/$countryCode/products/{$handle}.md'
-      path: '/products/{$handle}.md'
-      fullPath: '/$countryCode/products/{$handle}.md'
-      preLoaderRoute: typeof CountryCodeProductsChar123handleChar125DotmdRouteImport
-      parentRoute: typeof CountryCodeRoute
+    '/order/$orderId/confirmed': {
+      id: '/order/$orderId/confirmed'
+      path: '/order/$orderId/confirmed'
+      fullPath: '/order/$orderId/confirmed'
+      preLoaderRoute: typeof OrderOrderIdConfirmedRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/$countryCode/products/$handle': {
-      id: '/$countryCode/products/$handle'
-      path: '/products/$handle'
-      fullPath: '/$countryCode/products/$handle'
-      preLoaderRoute: typeof CountryCodeProductsHandleRouteImport
-      parentRoute: typeof CountryCodeRoute
+    '/cart_/resume/$cartId': {
+      id: '/cart_/resume/$cartId'
+      path: '/cart/resume/$cartId'
+      fullPath: '/cart/resume/$cartId'
+      preLoaderRoute: typeof CartResumeCartIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/$countryCode/collections/$handle': {
-      id: '/$countryCode/collections/$handle'
-      path: '/collections/$handle'
-      fullPath: '/$countryCode/collections/$handle'
-      preLoaderRoute: typeof CountryCodeCollectionsHandleRouteImport
-      parentRoute: typeof CountryCodeRoute
-    }
-    '/$countryCode/categories/$handle': {
-      id: '/$countryCode/categories/$handle'
-      path: '/categories/$handle'
-      fullPath: '/$countryCode/categories/$handle'
-      preLoaderRoute: typeof CountryCodeCategoriesHandleRouteImport
-      parentRoute: typeof CountryCodeRoute
-    }
-    '/$countryCode/cart_/add': {
-      id: '/$countryCode/cart_/add'
-      path: '/cart/add'
-      fullPath: '/$countryCode/cart/add'
-      preLoaderRoute: typeof CountryCodeCartAddRouteImport
-      parentRoute: typeof CountryCodeRoute
+    '/account/orders/$orderId': {
+      id: '/account/orders/$orderId'
+      path: '/orders/$orderId'
+      fullPath: '/account/orders/$orderId'
+      preLoaderRoute: typeof AccountOrdersOrderIdRouteImport
+      parentRoute: typeof AccountRoute
     }
     '/ucp/v1/checkout-sessions/': {
       id: '/ucp/v1/checkout-sessions/'
@@ -920,13 +846,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/ucp/v1/cart/'
       preLoaderRoute: typeof UcpV1CartIndexRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/$countryCode/account/orders/': {
-      id: '/$countryCode/account/orders/'
-      path: '/orders'
-      fullPath: '/$countryCode/account/orders/'
-      preLoaderRoute: typeof CountryCodeAccountOrdersIndexRouteImport
-      parentRoute: typeof CountryCodeAccountRoute
     }
     '/ucp/v1/checkout-sessions/$id': {
       id: '/ucp/v1/checkout-sessions/$id'
@@ -956,27 +875,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UcpV1CartCartIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/$countryCode/order/$orderId/confirmed': {
-      id: '/$countryCode/order/$orderId/confirmed'
-      path: '/order/$orderId/confirmed'
-      fullPath: '/$countryCode/order/$orderId/confirmed'
-      preLoaderRoute: typeof CountryCodeOrderOrderIdConfirmedRouteImport
-      parentRoute: typeof CountryCodeRoute
-    }
-    '/$countryCode/cart_/resume/$cartId': {
-      id: '/$countryCode/cart_/resume/$cartId'
-      path: '/cart/resume/$cartId'
-      fullPath: '/$countryCode/cart/resume/$cartId'
-      preLoaderRoute: typeof CountryCodeCartResumeCartIdRouteImport
-      parentRoute: typeof CountryCodeRoute
-    }
-    '/$countryCode/account/orders/$orderId': {
-      id: '/$countryCode/account/orders/$orderId'
-      path: '/orders/$orderId'
-      fullPath: '/$countryCode/account/orders/$orderId'
-      preLoaderRoute: typeof CountryCodeAccountOrdersOrderIdRouteImport
-      parentRoute: typeof CountryCodeAccountRoute
-    }
     '/ucp/v1/checkout-sessions/$id/complete': {
       id: '/ucp/v1/checkout-sessions/$id/complete'
       path: '/complete'
@@ -994,77 +892,20 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface CountryCodeAccountRouteChildren {
-  CountryCodeAccountIndexRoute: typeof CountryCodeAccountIndexRoute
-  CountryCodeAccountOrdersOrderIdRoute: typeof CountryCodeAccountOrdersOrderIdRoute
-  CountryCodeAccountOrdersIndexRoute: typeof CountryCodeAccountOrdersIndexRoute
+interface AccountRouteChildren {
+  AccountIndexRoute: typeof AccountIndexRoute
+  AccountOrdersOrderIdRoute: typeof AccountOrdersOrderIdRoute
+  AccountOrdersIndexRoute: typeof AccountOrdersIndexRoute
 }
 
-const CountryCodeAccountRouteChildren: CountryCodeAccountRouteChildren = {
-  CountryCodeAccountIndexRoute: CountryCodeAccountIndexRoute,
-  CountryCodeAccountOrdersOrderIdRoute: CountryCodeAccountOrdersOrderIdRoute,
-  CountryCodeAccountOrdersIndexRoute: CountryCodeAccountOrdersIndexRoute,
+const AccountRouteChildren: AccountRouteChildren = {
+  AccountIndexRoute: AccountIndexRoute,
+  AccountOrdersOrderIdRoute: AccountOrdersOrderIdRoute,
+  AccountOrdersIndexRoute: AccountOrdersIndexRoute,
 }
 
-const CountryCodeAccountRouteWithChildren =
-  CountryCodeAccountRoute._addFileChildren(CountryCodeAccountRouteChildren)
-
-interface CountryCodeRouteChildren {
-  CountryCodeAboutRoute: typeof CountryCodeAboutRoute
-  CountryCodeAccountRoute: typeof CountryCodeAccountRouteWithChildren
-  CountryCodeBlogRoute: typeof CountryCodeBlogRoute
-  CountryCodeCartRoute: typeof CountryCodeCartRoute
-  CountryCodeCheckoutRoute: typeof CountryCodeCheckoutRoute
-  CountryCodeContactRoute: typeof CountryCodeContactRoute
-  CountryCodeFaqRoute: typeof CountryCodeFaqRoute
-  CountryCodeOurStoryRoute: typeof CountryCodeOurStoryRoute
-  CountryCodePaymentsRoute: typeof CountryCodePaymentsRoute
-  CountryCodePrivacyRoute: typeof CountryCodePrivacyRoute
-  CountryCodeReturnsRoute: typeof CountryCodeReturnsRoute
-  CountryCodeSearchRoute: typeof CountryCodeSearchRoute
-  CountryCodeShippingRoute: typeof CountryCodeShippingRoute
-  CountryCodeStoreRoute: typeof CountryCodeStoreRoute
-  CountryCodeTermsRoute: typeof CountryCodeTermsRoute
-  CountryCodeIndexRoute: typeof CountryCodeIndexRoute
-  CountryCodeCartAddRoute: typeof CountryCodeCartAddRoute
-  CountryCodeCategoriesHandleRoute: typeof CountryCodeCategoriesHandleRoute
-  CountryCodeCollectionsHandleRoute: typeof CountryCodeCollectionsHandleRoute
-  CountryCodeProductsHandleRoute: typeof CountryCodeProductsHandleRoute
-  CountryCodeProductsChar123handleChar125DotmdRoute: typeof CountryCodeProductsChar123handleChar125DotmdRoute
-  CountryCodeCartResumeCartIdRoute: typeof CountryCodeCartResumeCartIdRoute
-  CountryCodeOrderOrderIdConfirmedRoute: typeof CountryCodeOrderOrderIdConfirmedRoute
-}
-
-const CountryCodeRouteChildren: CountryCodeRouteChildren = {
-  CountryCodeAboutRoute: CountryCodeAboutRoute,
-  CountryCodeAccountRoute: CountryCodeAccountRouteWithChildren,
-  CountryCodeBlogRoute: CountryCodeBlogRoute,
-  CountryCodeCartRoute: CountryCodeCartRoute,
-  CountryCodeCheckoutRoute: CountryCodeCheckoutRoute,
-  CountryCodeContactRoute: CountryCodeContactRoute,
-  CountryCodeFaqRoute: CountryCodeFaqRoute,
-  CountryCodeOurStoryRoute: CountryCodeOurStoryRoute,
-  CountryCodePaymentsRoute: CountryCodePaymentsRoute,
-  CountryCodePrivacyRoute: CountryCodePrivacyRoute,
-  CountryCodeReturnsRoute: CountryCodeReturnsRoute,
-  CountryCodeSearchRoute: CountryCodeSearchRoute,
-  CountryCodeShippingRoute: CountryCodeShippingRoute,
-  CountryCodeStoreRoute: CountryCodeStoreRoute,
-  CountryCodeTermsRoute: CountryCodeTermsRoute,
-  CountryCodeIndexRoute: CountryCodeIndexRoute,
-  CountryCodeCartAddRoute: CountryCodeCartAddRoute,
-  CountryCodeCategoriesHandleRoute: CountryCodeCategoriesHandleRoute,
-  CountryCodeCollectionsHandleRoute: CountryCodeCollectionsHandleRoute,
-  CountryCodeProductsHandleRoute: CountryCodeProductsHandleRoute,
-  CountryCodeProductsChar123handleChar125DotmdRoute:
-    CountryCodeProductsChar123handleChar125DotmdRoute,
-  CountryCodeCartResumeCartIdRoute: CountryCodeCartResumeCartIdRoute,
-  CountryCodeOrderOrderIdConfirmedRoute: CountryCodeOrderOrderIdConfirmedRoute,
-}
-
-const CountryCodeRouteWithChildren = CountryCodeRoute._addFileChildren(
-  CountryCodeRouteChildren,
-)
+const AccountRouteWithChildren =
+  AccountRoute._addFileChildren(AccountRouteChildren)
 
 interface UcpV1CheckoutSessionsIdRouteChildren {
   UcpV1CheckoutSessionsIdCancelRoute: typeof UcpV1CheckoutSessionsIdCancelRoute
@@ -1085,18 +926,36 @@ const UcpV1CheckoutSessionsIdRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SplatRoute: SplatRoute,
-  CountryCodeRoute: CountryCodeRouteWithChildren,
+  AboutRoute: AboutRoute,
+  AccountRoute: AccountRouteWithChildren,
+  BlogRoute: BlogRoute,
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
+  ContactRoute: ContactRoute,
+  FaqRoute: FaqRoute,
   HealthRoute: HealthRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,
+  OurStoryRoute: OurStoryRoute,
+  PaymentsRoute: PaymentsRoute,
+  PrivacyRoute: PrivacyRoute,
+  ReturnsRoute: ReturnsRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SearchRoute: SearchRoute,
+  ShippingRoute: ShippingRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   StoreRoute: StoreRoute,
+  TermsRoute: TermsRoute,
   DotwellKnownUcpRoute: DotwellKnownUcpRoute,
   BuyItemsRoute: BuyItemsRoute,
+  CartAddRoute: CartAddRoute,
+  CategoriesHandleRoute: CategoriesHandleRoute,
+  CollectionsHandleRoute: CollectionsHandleRoute,
+  ProductsHandleRoute: ProductsHandleRoute,
+  ProductsChar123handleChar125DotmdRoute:
+    ProductsChar123handleChar125DotmdRoute,
   UcpMcpRoute: UcpMcpRoute,
+  CartResumeCartIdRoute: CartResumeCartIdRoute,
+  OrderOrderIdConfirmedRoute: OrderOrderIdConfirmedRoute,
   UcpV1IndexRoute: UcpV1IndexRoute,
   UcpV1CartCartIdRoute: UcpV1CartCartIdRoute,
   UcpV1CatalogLookupRoute: UcpV1CatalogLookupRoute,

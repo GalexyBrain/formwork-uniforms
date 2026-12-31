@@ -12,27 +12,28 @@ import appCss from "@/styles/app.css?url"
 const NotFound = lazy(() => import("@/components/not-found"))
 
 export const Route = createRootRouteWithContext<{
-  queryClient: QueryClient;
+  queryClient: QueryClient
 }>()({
   loader: async ({ context }) => {
     const { queryClient } = context
-    
+
     // Pre-populate regions cache
     await queryClient.ensureQueryData({
       queryKey: ["regions"],
-      queryFn: () => listRegions({ fields: "id, name, currency_code, *countries" }),
+      queryFn: () =>
+        listRegions({ fields: "id, name, currency_code, *countries" }),
     })
-    
+
     return {}
   },
   head: () => ({
     links: [
-      { rel: "icon", href: "/images/medusa.svg" },
+      { rel: "icon", href: "/images/formwork.svg" },
       { rel: "stylesheet", href: appCss },
       { rel: "ucp", href: "/.well-known/ucp" },
     ],
     meta: [
-      { title: "Medusa Storefront" },
+      { title: "Formwork" },
       { charSet: "UTF-8" },
       {
         name: "viewport",
@@ -49,7 +50,7 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext()
 
   return (
-    <html lang="en">
+    <html lang="en-IN">
       <head>
         <HeadContent />
       </head>

@@ -1,5 +1,5 @@
 import { sdk } from "@/lib/utils/sdk"
-import { getRequestOrigin, listCountryCodes } from "@/lib/utils/site"
+import { getRequestOrigin } from "@/lib/utils/site"
 import { createFileRoute } from "@tanstack/react-router"
 
 const STATIC_PATHS = [
@@ -40,62 +40,27 @@ export const Route = createFileRoute("/sitemap.xml")({
       GET: async ({ request }) => {
         const origin = getRequestOrigin(request)
 
-        const [{ regions }, products, categories, collections] = await Promise.all([
-          sdk.store.region.list({ fields: "id,*countries" }),
-          listAll(async (offset) => {
-            const res = await sdk.store.product.list({
-              fields: "handle,updated_at",
-              limit: PAGE_SIZE,
-              offset,
-            })
-            return { items: res.products, count: res.count }
-          }),
-          listAll(async (offset) => {
-            const res = await sdk.store.category.list({
-              fields: "handle,updated_at",
-              limit: PAGE_SIZE,
-              offset,
-            })
-            return { items: res.product_categories, count: res.count }
-          }),
-          listAll(async (offset) => {
-            const res = await sdk.store.collection.list({
-              fields: "handle,updated_at",
-              limit: PAGE_SIZE,
-              offset,
-            })
-            return { items: res.collections, count: res.count }
-          }),
-        ])
-
+        const products = await listAll(async (offset) => {
+          const res = await sdk.store.product.list({
+            fields: "handle,updated_at,metadata",
+            limit: PAGE_SIZE,
+            offset,
+          })
+          return { items: res.products, count: res.count }
+        })
         const entries: { loc: string; lastmod?: string }[] = []
-
-        for (const countryCode of listCountryCodes(regions)) {
-          const base = `${origin}/${countryCode}`
-          for (const path of STATIC_PATHS) {
-            entries.push({ loc: `${base}${path}` })
-          }
-          for (const product of products) {
-            if (!product.handle) continue
-            entries.push({
-              loc: `${base}/products/${product.handle}`,
-              lastmod: product.updated_at ? String(product.updated_at) : undefined,
-            })
-          }
-          for (const category of categories) {
-            if (!category.handle) continue
-            entries.push({
-              loc: `${base}/categories/${category.handle}`,
-              lastmod: category.updated_at ? String(category.updated_at) : undefined,
-            })
-          }
-          for (const collection of collections) {
-            if (!collection.handle) continue
-            entries.push({
-              loc: `${base}/collections/${collection.handle}`,
-              lastmod: collection.updated_at ? String(collection.updated_at) : undefined,
-            })
-          }
+        const base = origin
+        for (const path of STATIC_PATHS) {
+          entries.push({ loc: `${base}${path}` })
+        }
+        for (const product of products) {
+          if (!product.handle || !product.metadata?.uniform) continue
+          entries.push({
+            loc: `${base}/products/${product.handle}`,
+            lastmod: product.updated_at
+              ? String(product.updated_at)
+              : undefined,
+          })
         }
 
         const xml = [
@@ -104,7 +69,9 @@ export const Route = createFileRoute("/sitemap.xml")({
           ...entries.map(
             ({ loc, lastmod }) =>
               `<url><loc>${escapeXml(loc)}</loc>${
-                lastmod ? `<lastmod>${new Date(lastmod).toISOString()}</lastmod>` : ""
+                lastmod
+                  ? `<lastmod>${new Date(lastmod).toISOString()}</lastmod>`
+                  : ""
               }</url>`
           ),
           `</urlset>`,
@@ -113,7 +80,8 @@ export const Route = createFileRoute("/sitemap.xml")({
         return new Response(xml, {
           headers: {
             "Content-Type": "application/xml; charset=utf-8",
-            "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
+            "Cache-Control":
+              "public, max-age=3600, stale-while-revalidate=86400",
           },
         })
       },

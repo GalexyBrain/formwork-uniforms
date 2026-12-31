@@ -10,11 +10,10 @@ export type ProductHit = HitType<{
 
 type SearchHitProps = {
   hit: ProductHit
-  countryCode: string
   onNavigate: () => void
 }
 
-export const SearchHit = ({ hit, countryCode, onNavigate }: SearchHitProps) => {
+export const SearchHit = ({ hit, onNavigate }: SearchHitProps) => {
   if (!hit.handle) {
     return null
   }
@@ -22,8 +21,8 @@ export const SearchHit = ({ hit, countryCode, onNavigate }: SearchHitProps) => {
   return (
     <li>
       <Link
-        to="/$countryCode/products/$handle"
-        params={{ countryCode, handle: hit.handle }}
+        to="/products/$handle"
+        params={{ handle: hit.handle }}
         onClick={onNavigate}
         className="flex items-center gap-x-4 px-6 py-3 hover:bg-neutral-50 transition-colors"
         data-testid="search-hit-link"

@@ -5,10 +5,10 @@ import { useMemo } from "react"
 
 const Category = () => {
   const loaderData = useLoaderData({
-    from: "/$countryCode/categories/$handle",
+    from: "/categories/$handle",
   })
-  const { category, countryCode, region } = loaderData || {}
-  
+  const { category, region } = loaderData || {}
+
   const pinnedCategories = useMemo(() => {
     const names = [
       category?.name,
@@ -31,8 +31,7 @@ const Category = () => {
       </div>
 
       <ProductSearch
-        countryCode={countryCode ?? "us"}
-        currencyCode={region?.currency_code ?? "usd"}
+        currencyCode={region?.currency_code ?? "inr"}
         pinnedFilters={{ category: pinnedCategories }}
       />
     </div>

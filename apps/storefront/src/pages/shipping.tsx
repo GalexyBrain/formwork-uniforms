@@ -2,16 +2,18 @@ import { formatPrice } from "@/lib/utils/price"
 import { useLoaderData } from "@tanstack/react-router"
 
 const Shipping = () => {
-  const { current, currencyCode, regions } = useLoaderData({ from: "/$countryCode/shipping" })
+  const { current, currencyCode } = useLoaderData({
+    from: "/shipping",
+  })
   const isFree = current?.shippingRate === 0
 
   return (
-    <div className="min-h-screen bg-neutral-50">
-      <div className="content-container pt-32 pb-16">
+    <div className="info-page">
+      <div className="mx-auto">
         <div className="max-w-3xl mx-auto">
           <div className="text-center mb-16">
             <h1 className="text-4xl md:text-5xl font-display font-semibold text-neutral-900 mb-4 tracking-tight">
-              Shipping Information
+              Shipping within India
             </h1>
             {isFree && (
               <p className="text-lg text-neutral-600">
@@ -28,10 +30,14 @@ const Shipping = () => {
                 </h2>
                 <div className="space-y-4 text-neutral-700 leading-relaxed">
                   <p>
-                    We believe exceptional service should come standard. That's why we offer free shipping on every order, regardless of size or destination.
+                    We believe exceptional service should come standard. That's
+                    why we offer free shipping on every order, anywhere in
+                    India.
                   </p>
                   <p>
-                    Your order will be carefully packaged in our signature sustainable packaging and shipped directly to your door at no additional cost.
+                    Your order will be carefully packaged in our signature
+                    sustainable packaging and shipped directly to your door at
+                    no additional cost.
                   </p>
                 </div>
               </div>
@@ -42,7 +48,12 @@ const Shipping = () => {
                   Shipping Costs
                 </h2>
                 <p className="text-neutral-700 leading-relaxed">
-                  Standard shipping is {formatPrice({ amount: current.shippingRate, currency_code: currencyCode })} per order.
+                  Standard shipping is{" "}
+                  {formatPrice({
+                    amount: current.shippingRate,
+                    currency_code: currencyCode,
+                  })}{" "}
+                  per order.
                 </p>
               </div>
             )}
@@ -53,16 +64,15 @@ const Shipping = () => {
                 Delivery Timeframes
               </h2>
               <div className="space-y-6 text-neutral-700 leading-relaxed">
-                {regions.map(({ id, name, policies }) => (
-                  <div key={id}>
-                    <h3 className="font-semibold text-neutral-900 mb-2">{name}</h3>
-                    <p>
-                      Standard delivery: {policies.transitDays.min}-{policies.transitDays.max} business days
-                    </p>
-                  </div>
-                ))}
-                <p className="text-sm text-neutral-600 mt-4">
-                  Delivery times are estimates and begin from the date of dispatch. Orders placed before 2pm (CET) Monday-Friday are typically dispatched the same day.
+                {current && (
+                  <p>
+                    Standard delivery takes {current.transitDays.min}–
+                    {current.transitDays.max} business days after dispatch.
+                  </p>
+                )}
+                <p>
+                  Delivery estimates depend on your PIN code. Allow time for
+                  embroidery before dispatch.
                 </p>
               </div>
             </div>
@@ -75,10 +85,15 @@ const Shipping = () => {
               <div className="space-y-4 text-neutral-700 leading-relaxed">
                 <p>
                   Orders are typically processed and shipped within{" "}
-                  {current ? `${current.handlingDays.min}-${current.handlingDays.max}` : "a few"} business days. You'll receive a shipping confirmation email with tracking information once your order has been dispatched.
+                  {current
+                    ? `${current.handlingDays.min}-${current.handlingDays.max}`
+                    : "a few"}{" "}
+                  business days. You'll receive a shipping confirmation email
+                  with tracking information once your order has been dispatched.
                 </p>
                 <p>
-                  Please note that orders placed on weekends or holidays will be processed on the next business day.
+                  Please note that orders placed on weekends or holidays will be
+                  processed on the next business day.
                 </p>
               </div>
             </div>
@@ -90,25 +105,16 @@ const Shipping = () => {
               </h2>
               <div className="space-y-4 text-neutral-700 leading-relaxed">
                 <p>
-                  Once your order ships, you'll receive an email with a tracking number and link to monitor your delivery. You can also track your order by logging into your account and viewing your order history.
+                  Once your order ships, you'll receive an email with a tracking
+                  number and link to monitor your delivery. You can also track
+                  your order by logging into your account and viewing your order
+                  history.
                 </p>
                 <p>
-                  Tracking information is typically updated within 24 hours of dispatch. If you haven't received tracking information within 48 hours of placing your order, please contact our customer service team.
-                </p>
-              </div>
-            </div>
-
-            {/* International Shipping */}
-            <div className="bg-white border border-neutral-200 p-8">
-              <h2 className="text-xl font-display font-semibold text-neutral-900 mb-6 uppercase tracking-wide">
-                International Orders
-              </h2>
-              <div className="space-y-4 text-neutral-700 leading-relaxed">
-                <p>
-                  We ship to most countries worldwide. International orders may be subject to customs duties, taxes, and fees imposed by your destination country. These charges are the responsibility of the recipient and are not included in your order total.
-                </p>
-                <p>
-                  All international shipments are clearly marked with the contents and value to facilitate customs clearance. Please check with your local customs office for estimated charges before placing your order.
+                  Tracking information is typically updated within 24 hours of
+                  dispatch. If you haven't received tracking information within
+                  48 hours of placing your order, please contact our customer
+                  service team.
                 </p>
               </div>
             </div>
@@ -120,10 +126,13 @@ const Shipping = () => {
               </h2>
               <div className="space-y-4 text-neutral-700 leading-relaxed">
                 <p>
-                  Every order arrives in our thoughtfully designed, fully recyclable packaging. We use FSC-certified materials and biodegradable mailers to minimize environmental impact.
+                  Every order arrives in our thoughtfully designed, fully
+                  recyclable packaging. We use FSC-certified materials and
+                  biodegradable mailers to minimize environmental impact.
                 </p>
                 <p>
-                  Our packaging is designed for reuse. Consider using the bags for storage, travel, or gifting before recycling.
+                  Our packaging is designed for reuse. Consider using the bags
+                  for storage, travel, or gifting before recycling.
                 </p>
               </div>
             </div>
@@ -135,16 +144,22 @@ const Shipping = () => {
               </h2>
               <div className="space-y-4 text-neutral-700 leading-relaxed">
                 <p>
-                  If your order hasn't arrived within the estimated delivery timeframe, please:
+                  If your order hasn't arrived within the estimated delivery
+                  timeframe, please:
                 </p>
                 <ul className="list-disc pl-6 space-y-2">
                   <li>Check your tracking information for updates</li>
-                  <li>Verify the shipping address in your order confirmation</li>
+                  <li>
+                    Verify the shipping address in your order confirmation
+                  </li>
                   <li>Check with neighbors or building management</li>
-                  <li>Contact the carrier directly using your tracking number</li>
+                  <li>
+                    Contact the carrier directly using your tracking number
+                  </li>
                 </ul>
                 <p className="mt-4">
-                  If you're still unable to locate your package, please contact us at hello@essentials.com and we'll investigate immediately.
+                  If you're still unable to locate your package, please contact
+                  us and we'll investigate immediately.
                 </p>
               </div>
             </div>
@@ -156,10 +171,14 @@ const Shipping = () => {
               </h2>
               <div className="space-y-4 text-neutral-700 leading-relaxed">
                 <p>
-                  We can ship to PO Boxes, APO/FPO addresses, and residential or commercial locations. Please ensure your shipping address is complete and accurate to avoid delivery delays.
+                  We can ship to PO Boxes, APO/FPO addresses, and residential or
+                  commercial locations. Please ensure your shipping address is
+                  complete and accurate to avoid delivery delays.
                 </p>
                 <p>
-                  For hotel or temporary addresses, we recommend contacting the location in advance to confirm they accept packages on your behalf.
+                  For hotel or temporary addresses, we recommend contacting the
+                  location in advance to confirm they accept packages on your
+                  behalf.
                 </p>
               </div>
             </div>
@@ -173,7 +192,7 @@ const Shipping = () => {
                 Our team is here to help with any shipping inquiries
               </p>
               <a
-                href="mailto:hello@essentials.com"
+                href="./contact"
                 className="inline-block bg-white text-neutral-900 px-8 py-3 hover:bg-neutral-100 transition-colors uppercase text-sm font-semibold tracking-wider"
               >
                 Contact Support

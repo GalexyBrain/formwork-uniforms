@@ -3,22 +3,23 @@ import { HttpTypes } from "@medusajs/types"
 
 interface RelatedProductsProps {
   products: HttpTypes.StoreProduct[]
-  countryCode: string
   title?: string
 }
 
 export const RelatedProducts = ({
   products,
-  countryCode,
   title = "You May Also Like",
 }: RelatedProductsProps) => {
   if (!products || products.length === 0) {
     return null
   }
 
-  const formatPrice = (amount?: number | null, currencyCode?: string | null) => {
+  const formatPrice = (
+    amount?: number | null,
+    currencyCode?: string | null
+  ) => {
     if (!amount || !currencyCode) return ""
-    return new Intl.NumberFormat("en-US", {
+    return new Intl.NumberFormat("en-IN", {
       style: "currency",
       currency: currencyCode.toUpperCase(),
     }).format(amount)
@@ -38,8 +39,8 @@ export const RelatedProducts = ({
             return (
               <Link
                 key={product.id}
-                to="/$countryCode/products/$handle"
-                params={{ countryCode: countryCode || "us", handle: product.handle || "" }}
+                to="/products/$handle"
+                params={{ handle: product.handle || "" }}
                 className="group"
               >
                 <div className="aspect-[3/4] bg-sand-50 mb-4 overflow-hidden">

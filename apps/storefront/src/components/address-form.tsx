@@ -1,19 +1,12 @@
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import { countries } from "@/lib/constants/countries"
 import { AddressFormData } from "@/lib/types/global"
 import { HttpTypes } from "@medusajs/types"
 import { clsx } from "clsx"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 
 interface AddressFormProps {
+  prefix?: string
   addressFormData: AddressFormData
   setAddressFormData: React.Dispatch<React.SetStateAction<AddressFormData>>
   shouldHandleSubmit?: boolean
@@ -22,12 +15,12 @@ interface AddressFormProps {
     | ((address: HttpTypes.StoreCreateCustomerAddress) => void)
     | ((address: HttpTypes.StoreAddAddress) => void)
   onCancel?: () => void
-  countries?: HttpTypes.StoreRegion["countries"]
   isLoading?: boolean
   className?: string
 }
 
 const AddressForm = ({
+  prefix = "",
   addressFormData,
   setAddressFormData,
   shouldHandleSubmit = false,
@@ -35,24 +28,12 @@ const AddressForm = ({
   onSubmit,
   onCancel,
   isLoading,
-  countries: customCountries,
   className,
 }: AddressFormProps) => {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [touchedFields, setTouchedFields] = useState<Record<string, boolean>>(
     {}
   )
-
-  const countriesInput = useMemo(() => {
-    if (!customCountries) {
-      return countries
-    }
-
-    return customCountries.map((country) => ({
-      code: country.iso_2 || "",
-      name: country.display_name || "",
-    }))
-  }, [customCountries])
 
   const validateForm = useCallback(() => {
     const newErrors: Record<string, string> = {}
@@ -66,18 +47,17 @@ const AddressForm = ({
     if (!addressFormData.city?.trim()) newErrors.city = "City is required"
     if (!addressFormData.postal_code?.trim())
       newErrors.postal_code = "Postal code is required"
-    if (!addressFormData.country_code?.trim())
-      newErrors.country_code = "Country is required"
-    const countryCodeExists = countriesInput.some(
-      (country) => country.code === addressFormData.country_code
-    )
-    if (!countryCodeExists) newErrors.country_code = "Country is invalid"
-
+    if (!/^[1-9]\d{5}$/.test(addressFormData.postal_code ?? ""))
+      newErrors.postal_code = "Enter a 6-digit PIN code"
+    if (!addressFormData.province?.trim())
+      newErrors.province = "Enter your state"
+    if (addressFormData.country_code !== "in")
+      newErrors.country_code = "Only Indian addresses are supported"
     setErrors(newErrors)
     const isValid = Object.keys(newErrors).length === 0
     setIsFormValid?.(isValid)
     return isValid
-  }, [addressFormData, countriesInput, setIsFormValid])
+  }, [addressFormData, setIsFormValid])
 
   const handleChange = (field: string, value: string) => {
     setAddressFormData((prev) => ({ ...prev, [field]: value }))
@@ -96,7 +76,10 @@ const AddressForm = ({
     if (!validateForm() || !shouldHandleSubmit) return
 
     if (onSubmit) {
-      onSubmit(addressFormData as HttpTypes.StoreCreateCustomerAddress & HttpTypes.StoreAddAddress)
+      onSubmit(
+        addressFormData as HttpTypes.StoreCreateCustomerAddress &
+          HttpTypes.StoreAddAddress
+      )
     }
   }
 
@@ -105,12 +88,15 @@ const AddressForm = ({
       {/* Name fields */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="flex flex-col gap-2">
-          <label htmlFor="first_name" className="block text-sm font-medium">
-            First Name
+          <label
+            htmlFor={prefix + "first_name"}
+            className="block text-sm font-medium"
+          >
+            First Name *
           </label>
           <Input
             name="first_name"
-            id="first_name"
+            id={prefix + "first_name"}
             type="text"
             autoComplete="given-name"
             value={addressFormData.first_name || ""}
@@ -124,12 +110,15 @@ const AddressForm = ({
           )}
         </div>
         <div className="flex flex-col gap-2">
-          <label htmlFor="last_name" className="block text-sm font-medium">
-            Last Name
+          <label
+            htmlFor={prefix + "last_name"}
+            className="block text-sm font-medium"
+          >
+            Last Name *
           </label>
           <Input
             name="last_name"
-            id="last_name"
+            id={prefix + "last_name"}
             type="text"
             autoComplete="family-name"
             value={addressFormData.last_name || ""}
@@ -137,21 +126,22 @@ const AddressForm = ({
             placeholder="Last name"
           />
           {errors.last_name && touchedFields.last_name && (
-            <div className="text-rose-900 text-sm mt-1">
-              {errors.last_name}
-            </div>
+            <div className="text-rose-900 text-sm mt-1">{errors.last_name}</div>
           )}
         </div>
       </div>
 
       {/* Company */}
       <div className="flex flex-col gap-2">
-        <label htmlFor="company" className="block text-sm font-medium">
+        <label
+          htmlFor={prefix + "company"}
+          className="block text-sm font-medium"
+        >
           Company
         </label>
         <Input
           name="company"
-          id="company"
+          id={prefix + "company"}
           type="text"
           autoComplete="organization"
           value={addressFormData.company || ""}
@@ -162,12 +152,15 @@ const AddressForm = ({
 
       {/* Address fields */}
       <div className="flex flex-col gap-2">
-        <label htmlFor="address_1" className="block text-sm font-medium">
-          Address Line 1
+        <label
+          htmlFor={prefix + "address_1"}
+          className="block text-sm font-medium"
+        >
+          Address Line 1 *
         </label>
         <Input
           name="address_1"
-          id="address_1"
+          id={prefix + "address_1"}
           type="text"
           autoComplete="street-address"
           value={addressFormData.address_1 || ""}
@@ -180,12 +173,15 @@ const AddressForm = ({
       </div>
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="address_2" className="block text-sm font-medium">
+        <label
+          htmlFor={prefix + "address_2"}
+          className="block text-sm font-medium"
+        >
           Address Line 2
         </label>
         <Input
           name="address_2"
-          id="address_2"
+          id={prefix + "address_2"}
           type="text"
           value={addressFormData.address_2 || ""}
           onChange={(e) => handleChange("address_2", e.target.value)}
@@ -196,48 +192,61 @@ const AddressForm = ({
       {/* City, Province, Postal Code */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="flex flex-col gap-2">
-          <label htmlFor="city" className="block text-sm font-medium">
-            City
+          <label
+            htmlFor={prefix + "city"}
+            className="block text-sm font-medium"
+          >
+            City *
           </label>
           <Input
             name="city"
-            id="city"
+            id={prefix + "city"}
             type="text"
             autoComplete="address-level2"
             value={addressFormData.city || ""}
             onChange={(e) => handleChange("city", e.target.value)}
-            placeholder="City"
+            placeholder={"Bengaluru"}
           />
           {errors.city && touchedFields.city && (
             <div className="text-rose-900 text-sm mt-1">{errors.city}</div>
           )}
         </div>
         <div className="flex flex-col gap-2">
-          <label htmlFor="province" className="block text-sm font-medium">
-            State / Province
+          <label
+            htmlFor={prefix + "province"}
+            className="block text-sm font-medium"
+          >
+            "State *"
           </label>
           <Input
             name="province"
-            id="province"
+            id={prefix + "province"}
             type="text"
             autoComplete="address-level1"
             value={addressFormData.province || ""}
             onChange={(e) => handleChange("province", e.target.value)}
-            placeholder="State / Province"
+            placeholder={"Karnataka"}
           />
+          {touchedFields.province && errors.province && (
+            <div className="text-rose-900 text-sm">{errors.province}</div>
+          )}
         </div>
         <div className="flex flex-col gap-2">
-          <label htmlFor="postal_code" className="block text-sm font-medium">
-            Postal Code
+          <label
+            htmlFor={prefix + "postal_code"}
+            className="block text-sm font-medium"
+          >
+            "PIN code *"
           </label>
           <Input
             name="postal_code"
-            id="postal_code"
+            id={prefix + "postal_code"}
             type="text"
             autoComplete="postal-code"
             value={addressFormData.postal_code || ""}
             onChange={(e) => handleChange("postal_code", e.target.value)}
-            placeholder="Postal code"
+            placeholder={"560001"}
+            inputMode={"numeric"}
           />
           {errors.postal_code && touchedFields.postal_code && (
             <div className="text-rose-900 text-sm mt-1">
@@ -250,27 +259,17 @@ const AddressForm = ({
       {/* Country */}
       <div className="flex flex-col gap-2">
         <label
-          htmlFor="country_code"
+          htmlFor={prefix + "country_code"}
           className="block text-sm font-medium text-zinc-900 mb-2"
         >
-          Country
+          Country *
         </label>
-        <Select
-          name="country_code"
-          value={addressFormData.country_code || ""}
-          onValueChange={(value) => handleChange("country_code", value)}
-        >
-          <SelectTrigger className="!border-zinc-200 !rounded-none !text-base !font-medium !px-4 !py-2 !h-auto !shadow-none !ring-0 focus:!ring-0">
-            <SelectValue placeholder="Select country" />
-          </SelectTrigger>
-          <SelectContent>
-            {countriesInput.map((country) => (
-              <SelectItem key={country.code} value={country.code}>
-                {country.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <input
+          id={prefix + "country_code"}
+          value="India"
+          readOnly
+          className="w-full bg-transparent py-2"
+        />
         {errors.country_code && touchedFields.country_code && (
           <div className="text-rose-900 text-sm mt-1">
             {errors.country_code}
@@ -280,17 +279,17 @@ const AddressForm = ({
 
       {/* Phone */}
       <div className="flex flex-col gap-2">
-        <label htmlFor="phone" className="block text-sm font-medium">
+        <label htmlFor={prefix + "phone"} className="block text-sm font-medium">
           Phone
         </label>
         <Input
           name="phone"
-          id="phone"
+          id={prefix + "phone"}
           type="tel"
           autoComplete="tel"
           value={addressFormData.phone || ""}
           onChange={(e) => handleChange("phone", e.target.value)}
-          placeholder="Phone number"
+          placeholder={"+91 mobile number"}
         />
       </div>
 

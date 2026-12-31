@@ -1,4 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { getRegion } from "@/lib/data/regions"
+import {
+  useIsMutating,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query"
 import { HttpTypes } from "@medusajs/types"
 import { queryKeys } from "@/lib/utils/query-keys"
 import { sdk } from "@/lib/utils/sdk"
@@ -9,12 +15,11 @@ import {
   createOptimisticCartItem,
   getCurrentCart,
   rollbackOptimisticCart,
-  updateLineItemOptimistically,
-  removeLineItemOptimistically,
   createOptimisticCart,
 } from "@/lib/utils/cart"
 
-const DEFAULT_CART_FIELDS = "+items.total, shipping_methods.name"
+const DEFAULT_CART_FIELDS =
+  "+items.total,+item_subtotal,+shipping_methods.name,+shipping_methods.shipping_option_id"
 
 export const useCart = ({ fields }: { fields?: string } = {}) => {
   return useQuery({
@@ -27,13 +32,15 @@ export const useCart = ({ fields }: { fields?: string } = {}) => {
       })
       return cart
     },
-    staleTime: 0
+    staleTime: 0,
   })
 }
 
 export const useUpdateCart = () => {
   const queryClient = useQueryClient()
   return useMutation({
+    mutationKey: cartEditKey,
+    scope: { id: "cart-edits" },
     mutationFn: async ({
       fields = DEFAULT_CART_FIELDS,
       ...updates
@@ -44,7 +51,9 @@ export const useUpdateCart = () => {
       return cart
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ predicate: queryKeys.cart.predicate })
+      return queryClient.invalidateQueries({
+        predicate: queryKeys.cart.predicate,
+      })
     },
     retry: false,
   })
@@ -57,8 +66,8 @@ export const useCreateCart = () => {
       region_id,
       fields = DEFAULT_CART_FIELDS,
     }: {
-      region_id: string;
-      fields?: string;
+      region_id: string
+      fields?: string
     }) => {
       const { cart } = await sdk.store.cart.create({ region_id }, { fields })
       setStoredCart(cart.id)
@@ -75,28 +84,34 @@ export const useAddToCart = ({ fields }: { fields?: string } = {}) => {
 
   return useMutation({
     mutationFn: async (variables: {
-      variant_id: string;
-      quantity: number;
-      country_code: string;
-      fields?: string;
-      product?: HttpTypes.StoreProduct;
-      variant?: HttpTypes.StoreProductVariant;
-      region?: HttpTypes.StoreRegion;
+      variant_id: string
+      quantity: number
+      country_code: string
+      fields?: string
+      product?: HttpTypes.StoreProduct
+      variant?: HttpTypes.StoreProductVariant
+      region?: HttpTypes.StoreRegion
     }) => {
-      const { variant_id, quantity, country_code, fields: requestFields } = variables
+      const {
+        variant_id,
+        quantity,
+        country_code,
+        fields: requestFields,
+      } = variables
       if (!variant_id) throw new Error("Missing variant ID when adding to cart")
 
       let cartId = getStoredCart()
 
       if (!cartId) {
-        const { regions } = await sdk.store.region.list({})
-        const region = regions.find(r =>
-          r.countries?.some(c => c.iso_2 === country_code.toLowerCase())
+        const region = await getRegion({ country_code })
+        if (!region)
+          throw new Error(`Region not found for country code: ${country_code}`)
+        const { cart } = await sdk.store.cart.create(
+          { region_id: region.id },
+          {
+            fields: requestFields || fields || DEFAULT_CART_FIELDS,
+          }
         )
-        if (!region) throw new Error(`Region not found for country code: ${country_code}`)
-        const { cart } = await sdk.store.cart.create({ region_id: region.id }, {
-          fields: requestFields || fields || DEFAULT_CART_FIELDS,
-        })
         setStoredCart(cart.id)
         cartId = cart.id
       }
@@ -136,7 +151,11 @@ export const useAddToCart = ({ fields }: { fields?: string } = {}) => {
     },
     onSettled: (data) => {
       queryClient.invalidateQueries({
-        predicate: (query) => queryKeys.cart.predicate(query, fields && data ? [fields] : undefined)
+        predicate: (query) =>
+          queryKeys.cart.predicate(
+            query,
+            fields && data ? [fields] : undefined
+          ),
       })
       if (data) {
         queryClient.setQueryData(queryKeys.cart.current(fields), data)
@@ -145,10 +164,16 @@ export const useAddToCart = ({ fields }: { fields?: string } = {}) => {
   })
 }
 
+const cartEditKey = ["cart", "edit"] as const
+export const useCartSaving = () =>
+  useIsMutating({ mutationKey: cartEditKey }) > 0
+
 export const useUpdateLineItem = ({ fields }: { fields?: string } = {}) => {
   const queryClient = useQueryClient()
 
   return useMutation({
+    mutationKey: cartEditKey,
+    scope: { id: "cart-edits" },
     mutationFn: async (variables: { line_id: string; quantity: number }) => {
       const cartId = getStoredCart()
       if (!cartId) throw new Error("No cart found")
@@ -160,63 +185,29 @@ export const useUpdateLineItem = ({ fields }: { fields?: string } = {}) => {
       )
       return cart
     },
-    onMutate: async (variables) => {
-      await queryClient.cancelQueries({
-        predicate: (query) => queryKeys.cart.predicate(query, fields ? [fields] : undefined)
+    onSettled: async () => {
+      await queryClient.invalidateQueries({
+        predicate: queryKeys.cart.predicate,
       })
-      const previousCart = getCurrentCart(queryClient, fields)
-      if (previousCart) {
-        updateLineItemOptimistically(queryClient, variables.line_id, variables.quantity, fields)
-      }
-      return { previousCart }
-    },
-    onError: (err, variables, context) => {
-      if (context?.previousCart) {
-        rollbackOptimisticCart(queryClient, context.previousCart, fields)
-      }
-    },
-    onSettled: (data) => {
-      queryClient.invalidateQueries({
-        predicate: (query) => queryKeys.cart.predicate(query, fields && data ? [fields] : undefined)
-      })
-      if (data) {
-        queryClient.setQueryData(queryKeys.cart.current(fields), data)
-      }
     },
   })
 }
 
-export const useDeleteLineItem = ({ fields }: { fields?: string } = {}) => {
+export const useDeleteLineItem = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
+    mutationKey: cartEditKey,
+    scope: { id: "cart-edits" },
     mutationFn: async (variables: { line_id: string }) => {
       const cartId = getStoredCart()
       if (!cartId) throw new Error("No cart found")
       await sdk.store.cart.deleteLineItem(cartId, variables.line_id)
     },
-    onMutate: async (variables) => {
-      await queryClient.cancelQueries({
-        predicate: (query) => queryKeys.cart.predicate(query, fields ? [fields] : undefined)
+    onSettled: async () => {
+      await queryClient.invalidateQueries({
+        predicate: queryKeys.cart.predicate,
       })
-      const previousCart = getCurrentCart(queryClient, fields)
-      if (previousCart) {
-        removeLineItemOptimistically(queryClient, variables.line_id, fields)
-      }
-      return { previousCart }
-    },
-    onError: (err, variables, context) => {
-      if (context?.previousCart) {
-        rollbackOptimisticCart(queryClient, context.previousCart, fields)
-      }
-    },
-    onSettled: (data) => {
-      queryClient.invalidateQueries({
-        predicate: (query) => queryKeys.cart.predicate(query, fields && data ? [fields] : undefined)
-      })
-      if (data) {
-        queryClient.setQueryData(queryKeys.cart.current(fields), data)
-      }
     },
   })
 }
@@ -225,6 +216,8 @@ export const useApplyPromoCode = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
+    mutationKey: cartEditKey,
+    scope: { id: "cart-edits" },
     mutationFn: async ({ code }: { code: string }) => {
       const cartId = getStoredCart()
       if (!cartId) throw new Error("No cart found")
@@ -235,10 +228,18 @@ export const useApplyPromoCode = () => {
           body: { promo_codes: [code] },
         }
       )
+      if (
+        !cart.promotions?.some(
+          (p) => p.code?.toLowerCase() === code.toLowerCase()
+        )
+      )
+        throw new Error("This code does not apply to your order.")
       return cart
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ predicate: queryKeys.cart.predicate })
+      return queryClient.invalidateQueries({
+        predicate: queryKeys.cart.predicate,
+      })
     },
   })
 }
@@ -247,6 +248,8 @@ export const useRemovePromoCode = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
+    mutationKey: cartEditKey,
+    scope: { id: "cart-edits" },
     mutationFn: async ({ code }: { code: string }) => {
       const cartId = getStoredCart()
       if (!cartId) throw new Error("No cart found")
@@ -260,7 +263,9 @@ export const useRemovePromoCode = () => {
       return cart
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ predicate: queryKeys.cart.predicate })
+      return queryClient.invalidateQueries({
+        predicate: queryKeys.cart.predicate,
+      })
     },
   })
 }

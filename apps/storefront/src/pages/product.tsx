@@ -1,216 +1,350 @@
-import ProductActions from "@/components/product-actions"
-import { ImageGalleryEnhanced } from "@/components/ui/image-gallery-enhanced"
-import { ProductAccordions } from "@/components/product/product-accordions"
-import { RelatedProducts } from "@/components/product/related-products"
-import { useLoaderData, useLocation, useSearch } from "@tanstack/react-router"
-import { useProducts } from "@/lib/hooks/use-products"
-import { getCountryCodeFromPath } from "@/lib/utils/region"
-import { useState, useMemo, useCallback } from "react"
-import { HttpTypes } from "@medusajs/types"
-import { Share } from "@medusajs/icons"
+import { Link, useLoaderData, useNavigate } from "@tanstack/react-router"
+import { useState } from "react"
+import { useQueryClient } from "@tanstack/react-query"
+import { createCart } from "@/lib/data/cart"
+import { getStoredCart } from "@/lib/utils/cart"
+import { sdk } from "@/lib/utils/sdk"
+import { queryKeys } from "@/lib/utils/query-keys"
 import { formatPrice } from "@/lib/utils/price"
-import { getRegionPolicies } from "@/lib/utils/store-policies"
+import { useSizes } from "@/lib/hooks/use-sizes"
+import { SizePicker } from "@/components/size-picker"
+import { swatches, type Uniform } from "@/lib/utils/uniform"
+import { ArrowUpTray, ArrowLeft } from "@medusajs/icons"
 
-/**
- * Enhanced Product Page
- *
- * Features:
- * - High-res image gallery with zoom
- * - Image rollover on thumbnails
- * - Variant selection (size, color swatches)
- * - Product information accordions
- * - Related products carousel
- * - Add to cart with Quick Buy option
- */
-const ProductDetails = () => {
-  const { product, region } = useLoaderData({
-    from: "/$countryCode/products/$handle",
-  })
-  const { variant: initialVariantId } = useSearch({
-    from: "/$countryCode/products/$handle",
-  })
-
-  const policies = getRegionPolicies(region)
-  const location = useLocation()
-  const countryCode = getCountryCodeFromPath(location.pathname) || "us"
-
-  const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({})
-  const [copied, setCopied] = useState(false)
-
-  const handleVariantChange = useCallback((_variant: HttpTypes.StoreProductVariant | undefined) => {
-    // Variant tracking available for future use
-  }, [])
-
-  const handleOptionsChange = useCallback((options: Record<string, string | undefined>) => {
-    // Filter out undefined values
-    const definedOptions = Object.entries(options).reduce((acc, [key, value]) => {
-      if (value !== undefined) {
-        acc[key] = value
-      }
-      return acc
-    }, {} as Record<string, string>)
-    setSelectedOptions(definedOptions)
-  }, [])
-
-  const handleShare = useCallback(() => {
-    const url = window.location.href
-    navigator.clipboard.writeText(url)
-      .then(() => {
-        setCopied(true)
-        setTimeout(() => setCopied(false), 2000)
-      })
-      .catch(() => {
-        // Fallback: create a temporary input to copy
-        const input = document.createElement("input")
-        input.value = url
-        input.style.position = "fixed"
-        input.style.opacity = "0"
-        document.body.appendChild(input)
-        input.select()
-        document.execCommand("copy")
-        document.body.removeChild(input)
-        setCopied(true)
-        setTimeout(() => setCopied(false), 2000)
-      })
-  }, [])
-
-  // Fetch related products (showing first 4 products as related)
-  const { data: relatedProductsData } = useProducts({
-    query_params: {
-      limit: 5,
-      fields: "id,title,handle,thumbnail,*variants.calculated_price",
-    },
-    region_id: region.id,
-  })
-
-  // Filter out current product from related products
-  const relatedProducts =
-    relatedProductsData?.pages
-      .flatMap((page) => page.products)
-      .filter((p) => p.id !== product.id)
-      .slice(0, 4) || []
-
-  // Reorder images based on selected color option
-  // Images linked to variants with the selected color appear first
-  const displayImages = useMemo(() => {
-    const allImages = product.images || []
-    
-    // Find the color option
-    const colorOption = product.options?.find(
-      (opt: HttpTypes.StoreProductOption) => opt.title.toLowerCase() === "color"
-    )
-    
-    if (!colorOption) {
-      return allImages
-    }
-
-    const selectedColorValue = selectedOptions[colorOption.id]
-    
-    if (!selectedColorValue) {
-      return allImages
-    }
-
-    // Find variants that match the selected color
-    const matchingVariants = product.variants?.filter((variant: HttpTypes.StoreProductVariant) => {
-      return variant.options?.some(
-        (opt: HttpTypes.StoreProductOptionValue) => opt.option_id === colorOption.id && opt.value === selectedColorValue
-      )
-    }) || []
-
-    // Get all image IDs from matching variants
-    const variantImageIds = new Set(
-      matchingVariants.flatMap((v: HttpTypes.StoreProductVariant) => v.images?.map((img: HttpTypes.StoreProductImage) => img.id) || [])
-    )
-
-    const variantImages = allImages.filter((img: HttpTypes.StoreProductImage) => variantImageIds.has(img.id))
-    const otherImages = allImages.filter((img: HttpTypes.StoreProductImage) => !variantImageIds.has(img.id))
-
-    return [...variantImages, ...otherImages]
-  }, [product.images, product.options, product.variants, selectedOptions])
-
-  return (
-    <>
-      <div className="content-container pt-32 pb-12">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
-          {/* Left: Image gallery with zoom */}
-          <div>
-            <ImageGalleryEnhanced images={displayImages} />
-          </div>
-
-          {/* Right: Product info + variant selection */}
-          <div className="flex flex-col">
-            <div className="sticky top-32 self-start w-full">
-              {/* Product name - bigger at the top */}
-              <h1 className="text-4xl md:text-5xl font-display font-semibold text-neutral-900 mb-6 tracking-tight">
-                {product.title}
-              </h1>
-
-            {/* Variant selection & Add to Cart - contains price */}
-            <div className="mb-8">
-              <ProductActions 
-                product={product} 
-                region={region}
-                initialVariantId={initialVariantId}
-                onVariantChange={handleVariantChange}
-                onOptionsChange={handleOptionsChange}
-              />
-            </div>
-
-              {/* Description below the actions */}
-              {product.description && (
-                <div className="mb-8 pb-8 border-b border-neutral-200">
-                  <p className="text-neutral-700 leading-relaxed text-base">
-                    {product.description}
-                  </p>
-                </div>
-              )}
-
-              {/* Product Information Accordions */}
-              <ProductAccordions />
-
-              {/* Share Product */}
-              <button
-                onClick={handleShare}
-                className="mt-6 flex items-center gap-2 text-sm font-medium text-neutral-900 hover:text-neutral-600 transition-colors"
-              >
-                <Share className="w-4 h-4" />
-                {copied ? "Link copied!" : "Share Product"}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {policies && (
-          <div className="mt-16 grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-            <div className="bg-neutral-50 p-8 rounded-lg">
-              <h3 className="text-lg font-semibold text-neutral-900 mb-3">
-                {policies.shippingRate === 0 ? "Free Shipping" : "Shipping"}
-              </h3>
-              <p className="text-sm text-neutral-700 leading-relaxed">
-                {policies.shippingRate === 0
-                  ? "Enjoy free standard shipping on all orders."
-                  : `Standard shipping is ${formatPrice({ amount: policies.shippingRate, currency_code: region.currency_code })} per order.`}{" "}
-                Orders ship within {policies.handlingDays.min}-{policies.handlingDays.max} business days and arrive in{" "}
-                {policies.transitDays.min}-{policies.transitDays.max} business days.
-              </p>
-            </div>
-            <div className="bg-neutral-50 p-8 rounded-lg">
-              <h3 className="text-lg font-semibold text-neutral-900 mb-3">Hassle-Free Returns</h3>
-              <p className="text-sm text-neutral-700 leading-relaxed">
-                Not completely satisfied? Return your unworn items within {policies.returnWindowDays} days for a full refund.
-                {policies.freeReturns ? " Free return shipping included." : ""}
-              </p>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Related Products */}
-      {relatedProducts.length > 0 && (
-        <RelatedProducts products={relatedProducts} countryCode={countryCode} />
-      )}
-    </>
-  )
+export default function Product() {
+  const data = useLoaderData({ from: "/products/$handle" })
+  return <Designer key={data.product.id} />
 }
 
-export default ProductDetails
+function Designer() {
+  const { product, region } = useLoaderData({
+    from: "/products/$handle",
+  })
+  const u = product.metadata!.uniform as Uniform
+  const [color, setColor] = useState(u.colors[0])
+  const [logo, setLogo] = useState("")
+  const [notes, setNotes] = useState("")
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState("")
+  const [fileName, setFileName] = useState("")
+  const [uploadError, setUploadError] = useState("")
+  const client = useQueryClient()
+  const navigate = useNavigate()
+  const order = [
+    "XXS",
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "XXL",
+    "2XL",
+    "3XL",
+    "4XL",
+    "5XL",
+  ]
+  const variants = [...(product.variants ?? [])].sort(
+    (a, b) => order.indexOf(a.title!) - order.indexOf(b.title!)
+  )
+  const sizes = useSizes(variants)
+  const { units, total, items, invalid, chosen } = sizes
+  const price =
+    chosen.length === 1 ? chosen[0].calculated_price?.calculated_amount : null
+  const prices = Array.from(
+    new Set<number>(
+      variants.flatMap((v) => v.calculated_price?.calculated_amount ?? [])
+    )
+  )
+  const displayPrice = price ?? (prices.length ? Math.min(...prices) : null)
+  const money = (amount: number) =>
+    formatPrice({ amount, currency_code: region.currency_code })
+  async function upload(file: File) {
+    setUploadError("")
+    setError("")
+    if (
+      !["image/png", "image/jpeg", "image/webp"].includes(file.type) ||
+      file.size > 512000
+    ) {
+      setUploadError("Choose a PNG, JPG or WebP up to 500 KB.")
+      return
+    }
+    setBusy(true)
+    try {
+      const src = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onerror = reject
+        reader.onload = () => resolve(String(reader.result))
+        reader.readAsDataURL(file)
+      })
+      const img = new Image()
+      img.src = src
+      await img.decode()
+      setLogo(src)
+      setFileName(file.name)
+    } catch {
+      setUploadError("This image could not be read. Try another file.")
+    } finally {
+      setBusy(false)
+    }
+  }
+  async function add() {
+    if (!units || invalid || busy || uploadError) return
+    setBusy(true)
+    setError("")
+    try {
+      const id =
+        getStoredCart() || (await createCart({ region_id: region.id })).id
+      await sdk.client.fetch("/store/carts/" + id + "/uniforms", {
+        method: "POST",
+        body: {
+          product_id: product.id,
+          color,
+          logo,
+          notes,
+          items,
+        },
+      })
+      await client.invalidateQueries({ predicate: queryKeys.cart.predicate })
+      await navigate({ to: "/cart" })
+    } catch (e) {
+      setError(
+        e instanceof Error
+          ? e.message
+          : "Unable to add this order. Please try again."
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <div className="product-page">
+      <form
+        className="design"
+        onSubmit={(e) => {
+          e.preventDefault()
+          void add()
+        }}
+      >
+        <div id="placement" className="mockup">
+          <img
+            src={product.thumbnail ?? undefined}
+            alt={product.title}
+            className="w-full h-full object-contain"
+          />
+          <label
+            htmlFor="art"
+            aria-label="Upload logo here"
+            className="absolute z-10 grid place-items-center cursor-pointer"
+            style={{
+              left: u.x + "%",
+              top: u.y + "%",
+              width: u.width + "%",
+              aspectRatio: "1",
+              transform: "translate(-50%,-50%)",
+              borderRadius: u.shape === "circle" ? "50%" : 0,
+              outline: logo ? "none" : "2px dashed white",
+              background: logo ? "transparent" : "#10275088",
+            }}
+          >
+            {logo ? (
+              <img
+                className="artwork absolute object-contain drop-shadow-sm"
+                style={{
+                  width: u.shape === "circle" ? "70%" : "100%",
+                  height: u.shape === "circle" ? "70%" : "100%",
+                }}
+                alt="Logo preview"
+                src={logo}
+              />
+            ) : (
+              <span className="text-white text-xl">+</span>
+            )}
+          </label>
+          <small className="preview-caption">
+            {logo ? "Logo preview" : "Tap + to preview your logo"} ·{" "}
+            {u.colors[0]} shown
+          </small>
+        </div>
+        <div className="options min-w-0">
+          <Link className="back-link" to="/store">
+            <ArrowLeft /> All uniforms
+          </Link>
+          <h1>{product.title}</h1>
+          <p>
+            {displayPrice != null && (
+              <>
+                {prices.length > 1 && price == null ? "From " : ""}
+                {money(displayPrice)} per piece
+              </>
+            )}{" "}
+            {product.material && (
+              <>
+                {displayPrice != null && " · "}
+                {product.material}
+              </>
+            )}
+          </p>
+          <fieldset id="sizes" tabIndex={-1} disabled={busy}>
+            <legend>Choose one or more sizes</legend>
+            <SizePicker order={sizes} money={money} />
+          </fieldset>
+          <fieldset disabled={busy}>
+            <legend>Choose a colour</legend>
+            <div className="flex gap-2 flex-wrap">
+              {u.colors.map((c) => (
+                <button
+                  type="button"
+                  key={c}
+                  className="choice"
+                  aria-pressed={color === c}
+                  onClick={() => setColor(c)}
+                >
+                  {swatches[c] && (
+                    <i
+                      className="inline-block rounded-full border border-neutral-300 w-3 h-3 mr-2"
+                      style={{ background: swatches[c] }}
+                    />
+                  )}
+                  {c}
+                </button>
+              ))}
+            </div>
+            <p className="mt-3 text-sm">
+              For a custom colour, choose the closest match and describe your
+              request in the notes.
+            </p>
+          </fieldset>
+          <fieldset disabled={busy}>
+            <legend>
+              Embroidery <span>Optional</span>
+            </legend>
+            <label className="upload-logo" htmlFor="art">
+              <ArrowUpTray />
+              {logo ? "Replace logo" : "Upload logo"}
+            </label>
+            <input
+              id="art"
+              type="file"
+              className="sr-only"
+              accept="image/png,image/jpeg,image/webp"
+              onChange={(e) => {
+                const file = e.target.files?.[0]
+                if (file) void upload(file)
+                e.target.value = ""
+              }}
+            />
+            {logo && (
+              <a className="ml-4 underline text-sm" href="#placement">
+                Preview
+              </a>
+            )}
+            {logo && (
+              <button
+                type="button"
+                className="ml-4 text-sm"
+                onClick={() => {
+                  setLogo("")
+                  setFileName("")
+                  setUploadError("")
+                }}
+              >
+                Remove
+              </button>
+            )}
+            {uploadError && (
+              <div
+                id="upload-issue"
+                role="alert"
+                className="text-sm text-red-700"
+              >
+                {uploadError}{" "}
+                <button
+                  className="underline"
+                  type="button"
+                  onClick={() => setUploadError("")}
+                >
+                  {logo ? "Keep previous logo" : "Continue without logo"}
+                </button>
+              </div>
+            )}
+            <p className="text-sm mt-2 wrap-anywhere" role="status">
+              {fileName || "PNG, JPG or WebP up to 500 KB."}{" "}
+              {units > 1 && "The same logo applies to every piece."}
+            </p>
+            <details className="order-notes">
+              <summary>
+                Embroidery & colour notes{notes.trim() ? " · added" : ""}
+              </summary>
+              <label>
+                <span className="sr-only">Embroidery notes</span>
+                <textarea
+                  rows={2}
+                  className="mt-2"
+                  maxLength={1000}
+                  placeholder="Thread colour, lettering or a custom garment colour"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                />
+              </label>
+            </details>
+          </fieldset>
+          {error && (
+            <p role="alert" className="text-red-700 mb-3">
+              {error}
+            </p>
+          )}
+          <div className="purchase-bar">
+            <div aria-live="polite">
+              <strong>
+                {uploadError
+                  ? "Check artwork"
+                  : invalid
+                    ? "Check quantities"
+                    : units
+                      ? units.toLocaleString("en-IN") +
+                        (units === 1 ? " piece" : " pieces") +
+                        (chosen.length > 1
+                          ? " · " + chosen.length + " sizes"
+                          : " · " + chosen[0].title)
+                      : sizes.available
+                        ? "Single & bulk orders"
+                        : "Out of stock"}
+              </strong>
+              {units > 0 && <span>{money(total)}</span>}
+            </div>
+            {!units || invalid || uploadError ? (
+              <button
+                type="button"
+                disabled={busy || !sizes.available}
+                className="primary"
+                onClick={() => {
+                  const target = document.querySelector<HTMLElement>(
+                    uploadError
+                      ? "#upload-issue button"
+                      : invalid
+                        ? ".piece-counter input[aria-invalid=true]"
+                        : "#sizes"
+                  )
+                  target?.focus({ preventScroll: true })
+                  target?.scrollIntoView({ block: "center" })
+                }}
+              >
+                {!sizes.available
+                  ? "Unavailable"
+                  : uploadError
+                    ? "Review logo"
+                    : invalid
+                      ? "Fix quantity"
+                      : "Choose sizes"}
+              </button>
+            ) : (
+              <button type="submit" disabled={busy} className="primary">
+                {busy ? "Please wait…" : "Add to cart"}
+              </button>
+            )}
+          </div>
+        </div>
+      </form>
+    </div>
+  )
+}

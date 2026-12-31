@@ -20,7 +20,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       {message && (
         <div
-          className="fixed right-6 top-16 z-40 mt-4 transition-all duration-300 ease-in-out"
+          role="status"
+          className="fixed right-6 left-6 sm:left-auto top-20 z-[80] mt-4 transition-all duration-300 ease-in-out"
           style={{
             animation: "slideDown 0.3s ease-out",
           }}

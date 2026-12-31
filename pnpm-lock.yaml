@@ -130,6 +130,12 @@ importers:
       '@adyen/adyen-web':
         specifier: ^6.46.0
         version: 6.48.0
+      '@fontsource-variable/manrope':
+        specifier: ^6.0.0
+        version: 6.0.0
+      '@fontsource/barlow-condensed':
+        specifier: ^6.0.2
+        version: 6.0.2
       '@medusajs/icons':
         specifier: 2.25.8
         version: 2.25.8(react@19.3.1)
@@ -157,6 +163,9 @@ importers:
       '@stripe/stripe-js':
         specifier: ^8.8.0
         version: 8.11.0
+      '@tanstack/query-core':
+        specifier: 5.90.20
+        version: 5.90.20
       '@tanstack/react-query':
         specifier: 5.90.20
         version: 5.90.20(react@19.3.1)
@@ -165,7 +174,7 @@ importers:
         version: 1.157.14(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-router-ssr-query':
         specifier: ^1.144.0
-        version: 1.157.14(@tanstack/query-core@5.107.1)(@tanstack/react-query@5.90.20(react@19.3.1))(@tanstack/react-router@1.157.14(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/router-core@1.157.14)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 1.157.14(@tanstack/query-core@5.90.20)(@tanstack/react-query@5.90.20(react@19.3.1))(@tanstack/react-router@1.157.14(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/router-core@1.157.14)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-start':
         specifier: ^1.144.0
         version: 1.157.14(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@7.1.2(@types/node@22.18.13)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.0))
@@ -1126,6 +1135,12 @@ packages:
 
   '@floating-ui/utils@0.2.10':
     resolution: {integrity: sha512-aGTxbpbg8/b5JfU1HXSrbH3wXZuLPJcNEcZQFMxLs3oSzgtVu6nFPkbbGGUvBcUjKV2YyB9Wxxabo+HEH9tcRQ==}
+
+  '@fontsource-variable/manrope@6.0.0':
+    resolution: {integrity: sha512-O4giCPekPifcPoOHtKctNVySRelMBhV90JWQr5hWvU/nwRndJ2vl18owMAxeGh4mn2FY2L4+nEyBKLt2wxm9nQ==}
+
+  '@fontsource/barlow-condensed@6.0.2':
+    resolution: {integrity: sha512-aUEP1DM6ot/sG3wNwPseY0nNSoxZgDehH8K1sCXFWqEGJ1J+7gk0hLI5QIbjhGOAiVHTlweMaEtqg1ZpJamwKQ==}
 
   '@graphql-codegen/core@7.0.0':
     resolution: {integrity: sha512-Mi+hKy8BLk0qTUDp9FiwADOfP0JJp6kusLCxo5S2Mj0yU5uqP+GvQTaJP/2Wkn0a7aMT2Ehh5KDzlfhwQORZEw==}
@@ -9753,6 +9768,10 @@ snapshots:
 
   '@floating-ui/utils@0.2.10': {}
 
+  '@fontsource-variable/manrope@6.0.0': {}
+
+  '@fontsource/barlow-condensed@6.0.2': {}
+
   '@graphql-codegen/core@7.0.0(graphql@17.0.2)':
     dependencies:
       '@graphql-codegen/plugin-helpers': 8.0.0(graphql@17.0.2)
@@ -13490,12 +13509,12 @@ snapshots:
     transitivePeerDependencies:
       - csstype
 
-  '@tanstack/react-router-ssr-query@1.157.14(@tanstack/query-core@5.107.1)(@tanstack/react-query@5.90.20(react@19.3.1))(@tanstack/react-router@1.157.14(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/router-core@1.157.14)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@tanstack/react-router-ssr-query@1.157.14(@tanstack/query-core@5.90.20)(@tanstack/react-query@5.90.20(react@19.3.1))(@tanstack/react-router@1.157.14(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/router-core@1.157.14)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@tanstack/query-core': 5.107.1
+      '@tanstack/query-core': 5.90.20
       '@tanstack/react-query': 5.90.20(react@19.3.1)
       '@tanstack/react-router': 1.157.14(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/router-ssr-query-core': 1.157.14(@tanstack/query-core@5.107.1)(@tanstack/router-core@1.157.14)
+      '@tanstack/router-ssr-query-core': 1.157.14(@tanstack/query-core@5.90.20)(@tanstack/router-core@1.157.14)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
@@ -13636,9 +13655,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@tanstack/router-ssr-query-core@1.157.14(@tanstack/query-core@5.107.1)(@tanstack/router-core@1.157.14)':
+  '@tanstack/router-ssr-query-core@1.157.14(@tanstack/query-core@5.90.20)(@tanstack/router-core@1.157.14)':
     dependencies:
-      '@tanstack/query-core': 5.107.1
+      '@tanstack/query-core': 5.90.20
       '@tanstack/router-core': 1.157.14
 
   '@tanstack/router-utils@1.154.7':

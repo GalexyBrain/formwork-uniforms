@@ -6,11 +6,11 @@ import { HttpTypes } from "@medusajs/types"
 import { useEffect, useState } from "react"
 
 type ShippingItemSelectorProps = {
-  shippingOption: HttpTypes.StoreCartShippingOption;
-  cart: HttpTypes.StoreCart;
-  isSelected: boolean;
-  handleSelect: (optionId: string) => void;
-};
+  shippingOption: HttpTypes.StoreCartShippingOption
+  cart: HttpTypes.StoreCart
+  isSelected: boolean
+  handleSelect: (optionId: string) => void
+}
 
 const ShippingItemSelector = ({
   shippingOption,
@@ -76,7 +76,9 @@ const ShippingItemSelector = ({
         </div>
 
         <div className="text-right">
-          {price ? (
+          {price === 0 ? (
+            <span className="text-sm font-medium">Free</span>
+          ) : price != null ? (
             <Price
               price={price}
               currencyCode={cart.currency_code}

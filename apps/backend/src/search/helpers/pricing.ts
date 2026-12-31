@@ -1,4 +1,4 @@
-import type { SearchTypes } from "@medusajs/framework/types"
+import type { SearchContext } from "./resolve-product-ids"
 import { QueryContext, search } from "@medusajs/framework/utils"
 
 /**
@@ -7,7 +7,7 @@ import { QueryContext, search } from "@medusajs/framework/utils"
  * per currency. Adding one is a schema change: the module reindexes on the next
  * boot. Keep in sync with the storefront's `SEARCH_PRICE_CURRENCIES`.
  */
-export const PRICE_CURRENCIES = ["usd", "eur", "gbp", "dkk"] as const
+export const PRICE_CURRENCIES = ["inr","usd", "eur", "gbp", "dkk"] as const
 
 export type PriceCurrency = (typeof PRICE_CURRENCIES)[number]
 
@@ -147,7 +147,7 @@ export function toProductPricing(
  */
 export async function loadPricing(
   ids: string[],
-  { container }: SearchTypes.SearchIngestionContext
+  { container }: SearchContext
 ): Promise<Map<string, ProductPricingRows>> {
   const pricing = new Map<string, ProductPricingRows>()
 

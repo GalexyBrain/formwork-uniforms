@@ -27,24 +27,28 @@ interface VariantItem {
  * - Infinite scroll pagination
  */
 export const Collection = ({ collection, region }: CollectionProps) => {
-  const loaderData = useLoaderData({ from: "/$countryCode/collections/$handle" })
+  const loaderData = useLoaderData({ from: "/collections/$handle" })
   const { bestSellingIds = [] } = loaderData || {}
-  
-  const [selectedFilters, setSelectedFilters] = useState<Record<string, string[]>>({
+
+  const [selectedFilters, setSelectedFilters] = useState<
+    Record<string, string[]>
+  >({
     availability: [],
     price: [],
     color: [],
   })
   const [sortBy, setSortBy] = useState("featured")
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetching } = useProducts({
-    region_id: region.id,
-    query_params: {
-      collection_id: [collection.id],
-      limit: 12,
-      fields: "*variants, *variants.options, *variants.options.option, *variants.calculated_price, *variants.inventory_items.*, *variants.inventory_items.inventory, *images",
-    },
-  })
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetching } =
+    useProducts({
+      region_id: region.id,
+      query_params: {
+        collection_id: [collection.id],
+        limit: 12,
+        fields:
+          "*variants, *variants.options, *variants.options.option, *variants.calculated_price, *variants.inventory_items.*, *variants.inventory_items.inventory, *images",
+      },
+    })
 
   // Transform products into variant-level items for display (one per color variant)
   const variantItems = useMemo((): VariantItem[] => {
@@ -143,15 +147,20 @@ export const Collection = ({ collection, region }: CollectionProps) => {
         // Products with manage_inventory true are considered in stock
         const hasAnyStock = item.product?.variants?.some((variant) => {
           // If inventory management is disabled, always in stock
-          if (variant?.manage_inventory === false || variant?.allow_backorder === true) {
+          if (
+            variant?.manage_inventory === false ||
+            variant?.allow_backorder === true
+          ) {
             return true
           }
           // If inventory is managed, we assume it's in stock
           return variant?.manage_inventory === true
         })
 
-        const hasInStockFilter = selectedFilters.availability.includes("in-stock")
-        const hasOutOfStockFilter = selectedFilters.availability.includes("out-of-stock")
+        const hasInStockFilter =
+          selectedFilters.availability.includes("in-stock")
+        const hasOutOfStockFilter =
+          selectedFilters.availability.includes("out-of-stock")
 
         if (hasInStockFilter && hasOutOfStockFilter) return true
         if (hasInStockFilter) return hasAnyStock
@@ -163,7 +172,8 @@ export const Collection = ({ collection, region }: CollectionProps) => {
     // Apply price filters
     if (selectedFilters.price?.length > 0) {
       result = result.filter((item) => {
-        const price = item.variant?.calculated_price?.calculated_amount || Infinity
+        const price =
+          item.variant?.calculated_price?.calculated_amount || Infinity
         return selectedFilters.price.some((range) => {
           if (range === "0-50") return price < 50
           if (range === "50-100") return price >= 50 && price < 100
@@ -178,12 +188,19 @@ export const Collection = ({ collection, region }: CollectionProps) => {
     if (selectedFilters.color?.length > 0) {
       result = result.filter((item) => {
         // Color was extracted during variantItems creation
-        return item.color && selectedFilters.color.some((filterColor: string) => {
-          const itemColor = item.color.toLowerCase()
-          const filter = filterColor.toLowerCase()
-          // Match exact or partial (e.g., "muted olive" matches "olive")
-          return itemColor === filter || itemColor.includes(filter) || filter.includes(itemColor)
-        })
+        return (
+          item.color &&
+          selectedFilters.color.some((filterColor: string) => {
+            const itemColor = item.color.toLowerCase()
+            const filter = filterColor.toLowerCase()
+            // Match exact or partial (e.g., "muted olive" matches "olive")
+            return (
+              itemColor === filter ||
+              itemColor.includes(filter) ||
+              filter.includes(itemColor)
+            )
+          })
+        )
       })
     }
 
@@ -193,19 +210,21 @@ export const Collection = ({ collection, region }: CollectionProps) => {
       result.sort((a, b) => {
         const indexA = bestSellingIds.indexOf(a.product.id)
         const indexB = bestSellingIds.indexOf(b.product.id)
-        
+
         // Products not in best selling list go to the end
         if (indexA === -1 && indexB === -1) return 0
         if (indexA === -1) return 1
         if (indexB === -1) return -1
-        
+
         // Sort by position in best selling list
         return indexA - indexB
       })
     } else if (sortBy === "price-asc") {
       result.sort((a, b) => {
-        const priceA = a.variant?.calculated_price?.calculated_amount || Infinity
-        const priceB = b.variant?.calculated_price?.calculated_amount || Infinity
+        const priceA =
+          a.variant?.calculated_price?.calculated_amount || Infinity
+        const priceB =
+          b.variant?.calculated_price?.calculated_amount || Infinity
         // Always put products without prices at the end
         if (priceA === Infinity && priceB === Infinity) return 0
         if (priceA === Infinity) return 1
@@ -214,8 +233,10 @@ export const Collection = ({ collection, region }: CollectionProps) => {
       })
     } else if (sortBy === "price-desc") {
       result.sort((a, b) => {
-        const priceA = a.variant?.calculated_price?.calculated_amount || Infinity
-        const priceB = b.variant?.calculated_price?.calculated_amount || Infinity
+        const priceA =
+          a.variant?.calculated_price?.calculated_amount || Infinity
+        const priceB =
+          b.variant?.calculated_price?.calculated_amount || Infinity
         // Always put products without prices at the end
         if (priceA === Infinity && priceB === Infinity) return 0
         if (priceA === Infinity) return 1
@@ -245,50 +266,49 @@ export const Collection = ({ collection, region }: CollectionProps) => {
       </div>
 
       <div className="content-container py-12">
+        {/* Filter Bar */}
+        <FilterBar
+          filters={filterGroups}
+          selectedFilters={selectedFilters}
+          onFilterChange={handleFilterChange}
+          sortOptions={sortOptions}
+          sortValue={sortBy}
+          onSortChange={setSortBy}
+          productCount={filteredAndSortedItems.length}
+        />
 
-      {/* Filter Bar */}
-      <FilterBar
-        filters={filterGroups}
-        selectedFilters={selectedFilters}
-        onFilterChange={handleFilterChange}
-        sortOptions={sortOptions}
-        sortValue={sortBy}
-        onSortChange={setSortBy}
-        productCount={filteredAndSortedItems.length}
-      />
-
-      {/* Products */}
-      {isFetching && filteredAndSortedItems.length === 0 ? (
-        <div className="text-neutral-600 py-12">Loading...</div>
-      ) : filteredAndSortedItems.length === 0 ? (
-        <div className="text-neutral-600 py-12">No products found</div>
-      ) : (
-        <>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 py-8">
-            {filteredAndSortedItems.map((item, index) => (
-              <ProductCard 
-                key={`${item.product.id}-${item.variant.id}-${index}`}
-                product={item.product}
-                variant={item.variant}
-              />
-            ))}
-          </div>
-
-          {hasNextPage && (
-            <div className="flex justify-center mt-8">
-              <Button
-                onClick={() => fetchNextPage()}
-                disabled={isFetchingNextPage}
-                variant="secondary"
-                className="px-8 py-3 uppercase text-xs font-semibold tracking-wider"
-              >
-                {isFetchingNextPage ? "Loading..." : "Load More"}
-              </Button>
+        {/* Products */}
+        {isFetching && filteredAndSortedItems.length === 0 ? (
+          <div className="text-neutral-600 py-12">Loading...</div>
+        ) : filteredAndSortedItems.length === 0 ? (
+          <div className="text-neutral-600 py-12">No products found</div>
+        ) : (
+          <>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 py-8">
+              {filteredAndSortedItems.map((item, index) => (
+                <ProductCard
+                  key={`${item.product.id}-${item.variant.id}-${index}`}
+                  product={item.product}
+                  variant={item.variant}
+                />
+              ))}
             </div>
-          )}
-        </>
-      )}
-    </div>
+
+            {hasNextPage && (
+              <div className="flex justify-center mt-8">
+                <Button
+                  onClick={() => fetchNextPage()}
+                  disabled={isFetchingNextPage}
+                  variant="secondary"
+                  className="px-8 py-3 uppercase text-xs font-semibold tracking-wider"
+                >
+                  {isFetchingNextPage ? "Loading..." : "Load More"}
+                </Button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
     </>
   )
 }
